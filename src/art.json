@@ -1,0 +1,182 @@
+{
+  "assets/earth.webp": [
+    [
+      "assets/sky-1.9c5aefc2ab.bin",
+      0,
+      660447,
+      660447
+    ],
+    [
+      "assets/sky-2.09da2e990e.bin",
+      0,
+      543649,
+      660447
+    ]
+  ],
+  "assets/skies.webp": [
+    [
+      "assets/sky-2.09da2e990e.bin",
+      543649,
+      660447,
+      660447
+    ],
+    [
+      "assets/sky-3.00e041830f.bin",
+      0,
+      45504,
+      660447
+    ]
+  ],
+  "assets/surface.webp": [
+    [
+      "assets/sky-3.00e041830f.bin",
+      45504,
+      556462,
+      660447
+    ]
+  ],
+  "assets/leaves.webp": [
+    [
+      "assets/sky-3.00e041830f.bin",
+      556462,
+      660447,
+      660447
+    ],
+    [
+      "assets/sky-4.8c80cd1120.bin",
+      0,
+      660445,
+      660445
+    ]
+  ],
+  "assets/silver.glb": [
+    [
+      "assets/trail-1.99fbacbf60.bin",
+      0,
+      694516,
+      694516
+    ],
+    [
+      "assets/trail-2.20f8c0fcb4.bin",
+      0,
+      694516,
+      694516
+    ],
+    [
+      "assets/trail-3.5cf3e60290.bin",
+      0,
+      7580,
+      694516
+    ]
+  ],
+  "assets/rider.glb": [
+    [
+      "assets/trail-3.5cf3e60290.bin",
+      7580,
+      393908,
+      694516
+    ]
+  ],
+  "assets/granite.glb": [
+    [
+      "assets/trail-3.5cf3e60290.bin",
+      393908,
+      517112,
+      694516
+    ]
+  ],
+  "assets/outcrop.glb": [
+    [
+      "assets/trail-3.5cf3e60290.bin",
+      517112,
+      694516,
+      694516
+    ]
+  ],
+  "assets/coach.glb": [
+    [
+      "assets/town-1.e3d0502218.bin",
+      0,
+      360788,
+      789684
+    ]
+  ],
+  "assets/keg.glb": [
+    [
+      "assets/town-1.e3d0502218.bin",
+      360788,
+      413916,
+      789684
+    ]
+  ],
+  "assets/rancher.glb": [
+    [
+      "assets/town-1.e3d0502218.bin",
+      413916,
+      789684,
+      789684
+    ]
+  ],
+  "assets/dun.glb": [
+    [
+      "assets/plain-1.03dd6df6ec.bin",
+      0,
+      204028,
+      642588
+    ]
+  ],
+  "assets/bay.glb": [
+    [
+      "assets/plain-1.03dd6df6ec.bin",
+      204028,
+      429700,
+      642588
+    ]
+  ],
+  "assets/black.glb": [
+    [
+      "assets/plain-1.03dd6df6ec.bin",
+      429700,
+      642588,
+      642588
+    ],
+    [
+      "assets/plain-2.4b5e2408ec.bin",
+      0,
+      1592,
+      642588
+    ]
+  ],
+  "assets/bison.glb": [
+    [
+      "assets/plain-2.4b5e2408ec.bin",
+      1592,
+      236520,
+      642588
+    ]
+  ],
+  "assets/deer.glb": [
+    [
+      "assets/plain-2.4b5e2408ec.bin",
+      236520,
+      443376,
+      642588
+    ]
+  ],
+  "assets/eagle.glb": [
+    [
+      "assets/plain-2.4b5e2408ec.bin",
+      443376,
+      591936,
+      642588
+    ]
+  ],
+  "assets/sage.glb": [
+    [
+      "assets/plain-2.4b5e2408ec.bin",
+      591936,
+      642588,
+      642588
+    ]
+  ]
+}

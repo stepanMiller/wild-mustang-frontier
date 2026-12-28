@@ -7,3 +7,6 @@ test-results/
 local/
 *.tmp
 *.log
+docs/assets/*.glb
+docs/assets/*.webp
+docs/audio/*.mp3
