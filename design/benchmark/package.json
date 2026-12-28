@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node bench.mjs"
+  },
+  "dependencies": {
+    "@babylonjs/core": "9.40.0",
+    "esbuild": "0.28.2",
+    "playcanvas": "2.25.0",
+    "playwright": "1.62.1",
+    "three": "0.188.0"
+  }
+}

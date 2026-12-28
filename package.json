@@ -1,0 +1,20 @@
+{
+  "name": "wild-mustang-frontier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Wild Mustang: Frontier • Copper Bend",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:play": "node tests/play.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.62.1"
+  }
+}
