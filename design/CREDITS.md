@@ -63,3 +63,18 @@
 ## Программы
 
 Встроенные библиотеки [Three.js](https://github.com/mrdoob/three.js/blob/dev/LICENSE) и [meshoptimizer](https://github.com/zeux/meshoptimizer/blob/master/LICENSE.md) имеют лицензии MIT. Подготовка ресурсов — [glTF Transform](https://gltf-transform.dev/), [sharp](https://sharp.pixelplumbing.com/). Сборка — [esbuild](https://esbuild.github.io/). Тесты — [Playwright](https://playwright.dev/). Список версий закреплён в package-lock.json.
+
+## Голоса и звуковой мир
+
+Для Frontier в Sound созданы девять вымышленных голосов, инструментальная тема «Гребень» и банк отдельных ударов копыт. В сборке звучат 81 фраза на русском языке и обработанные звуковые фрагменты. Голоса созданы синтетически. Исходные профили в игру не входят. Во время игры внешняя генерация не используется.
+
+Полевые записи и шумовые эффекты под [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) нарезаны, сведены и перекодированы в MP3. По исходным страницам Freesound можно найти описание каждой записи.
+
+- [ponies.wav.wav](https://freesound.org/people/gipsi/sounds/398091/) от gipsi, тихие приветствия.
+- [S01-07 Classic horse whinny](https://freesound.org/people/craigsmith/sounds/675418/) от craigsmith, перекличка табуна.
+- [Horse neigh](https://freesound.org/people/felix.blume/sounds/385947/) от Félix Blume, ответ Дымка.
+- [A herd of horses](https://freesound.org/people/gurek/sounds/547967/) от gurek, галоп в погоне.
+- [Morning in Nebraska](https://freesound.org/people/Danjocross/sounds/503209/) от Danjocross, утро на равнине.
+- [Wind light desert day steady eerie with crickets](https://freesound.org/people/kyles/sounds/454361/) от kyles, ветер и сверчки.
+- [Steam train whistle](https://freesound.org/people/gadzooks/sounds/188240/) от gadzooks, дальний гудок.
+- [Steam Train Coming Into the Station](https://freesound.org/people/NHumphrey/sounds/204416/) от NHumphrey, торможение.

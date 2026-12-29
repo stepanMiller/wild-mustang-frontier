@@ -1,1 +1,784 @@
-{}
+{
+  "audio/benCount.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      0,
+      31100,
+      858389
+    ]
+  ],
+  "audio/benFoal.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      31100,
+      68032,
+      858389
+    ]
+  ],
+  "audio/benGate.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      68032,
+      104220,
+      858389
+    ]
+  ],
+  "audio/benHard.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      104220,
+      140552,
+      858389
+    ]
+  ],
+  "audio/benHello.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      140552,
+      183748,
+      858389
+    ]
+  ],
+  "audio/benPlace.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      183748,
+      220920,
+      858389
+    ]
+  ],
+  "audio/benRun.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      220920,
+      256892,
+      858389
+    ]
+  ],
+  "audio/benTurn.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      256892,
+      291952,
+      858389
+    ]
+  ],
+  "audio/benWater.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      291952,
+      330348,
+      858389
+    ]
+  ],
+  "audio/birds.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      330348,
+      681824,
+      858389
+    ]
+  ],
+  "audio/brake.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      681824,
+      754444,
+      858389
+    ]
+  ],
+  "audio/call.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      754444,
+      777348,
+      858389
+    ]
+  ],
+  "audio/clayClear.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      777348,
+      811520,
+      858389
+    ]
+  ],
+  "audio/clayCount.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      811520,
+      844228,
+      858389
+    ]
+  ],
+  "audio/clayDeal.mp3": [
+    [
+      "assets/sound-1.a5a47f7e8f.bin",
+      844228,
+      858389,
+      858389
+    ],
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      0,
+      17203,
+      858389
+    ]
+  ],
+  "audio/clayGate.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      17203,
+      52815,
+      858389
+    ]
+  ],
+  "audio/clayHi.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      52815,
+      88163,
+      858389
+    ]
+  ],
+  "audio/clayRace.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      88163,
+      127039,
+      858389
+    ]
+  ],
+  "audio/claySteps.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      127039,
+      162099,
+      858389
+    ]
+  ],
+  "audio/clayWin.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      162099,
+      194519,
+      858389
+    ]
+  ],
+  "audio/clayWork.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      194519,
+      229891,
+      858389
+    ]
+  ],
+  "audio/foal.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      229891,
+      253047,
+      858389
+    ]
+  ],
+  "audio/herd.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      253047,
+      415595,
+      858389
+    ]
+  ],
+  "audio/hoofbank.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      415595,
+      652807,
+      858389
+    ]
+  ],
+  "audio/insects.mp3": [
+    [
+      "assets/sound-2.88ebe9b497.bin",
+      652807,
+      858389,
+      858389
+    ],
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      0,
+      71086,
+      858389
+    ]
+  ],
+  "audio/isaacEnd.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      71086,
+      107514,
+      858389
+    ]
+  ],
+  "audio/isaacHear.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      107514,
+      142118,
+      858389
+    ]
+  ],
+  "audio/isaacHi.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      142118,
+      177226,
+      858389
+    ]
+  ],
+  "audio/isaacMail.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      177226,
+      215406,
+      858389
+    ]
+  ],
+  "audio/isaacNew.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      215406,
+      256466,
+      858389
+    ]
+  ],
+  "audio/isaacReady.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      256466,
+      294382,
+      858389
+    ]
+  ],
+  "audio/isaacSleep.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      294382,
+      334914,
+      858389
+    ]
+  ],
+  "audio/isaacStop.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      334914,
+      372230,
+      858389
+    ]
+  ],
+  "audio/isaacWait.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      372230,
+      412018,
+      858389
+    ]
+  ],
+  "audio/mayFirst.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      412018,
+      443478,
+      858389
+    ]
+  ],
+  "audio/mayLook.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      443478,
+      475226,
+      858389
+    ]
+  ],
+  "audio/mayMail.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      475226,
+      505966,
+      858389
+    ]
+  ],
+  "audio/mayName.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      505966,
+      540786,
+      858389
+    ]
+  ],
+  "audio/mayRain.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      540786,
+      571958,
+      858389
+    ]
+  ],
+  "audio/mayTell.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      571958,
+      599026,
+      858389
+    ]
+  ],
+  "audio/mayThanks.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      599026,
+      640230,
+      858389
+    ]
+  ],
+  "audio/mayTrack.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      640230,
+      665330,
+      858389
+    ]
+  ],
+  "audio/mayWork.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      665330,
+      700030,
+      858389
+    ]
+  ],
+  "audio/names.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      700030,
+      735642,
+      858389
+    ]
+  ],
+  "audio/nedHay.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      735642,
+      767198,
+      858389
+    ]
+  ],
+  "audio/nedHome.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      767198,
+      808210,
+      858389
+    ]
+  ],
+  "audio/nedJoke.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      808210,
+      840606,
+      858389
+    ]
+  ],
+  "audio/nedLatch.mp3": [
+    [
+      "assets/sound-3.f6e06d49ea.bin",
+      840606,
+      858389,
+      858389
+    ],
+    [
+      "assets/sound-4.caedf250c9.bin",
+      0,
+      16941,
+      858389
+    ]
+  ],
+  "audio/nedLook.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      16941,
+      42929,
+      858389
+    ]
+  ],
+  "audio/nedPair.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      42929,
+      76573,
+      858389
+    ]
+  ],
+  "audio/nedRain.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      76573,
+      113817,
+      858389
+    ]
+  ],
+  "audio/nedScared.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      113817,
+      147965,
+      858389
+    ]
+  ],
+  "audio/nedSee.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      147965,
+      180937,
+      858389
+    ]
+  ],
+  "audio/nedSlip.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      180937,
+      205029,
+      858389
+    ]
+  ],
+  "audio/noraApple.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      205029,
+      240377,
+      858389
+    ]
+  ],
+  "audio/noraBell.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      240377,
+      275845,
+      858389
+    ]
+  ],
+  "audio/noraBye.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      275845,
+      308001,
+      858389
+    ]
+  ],
+  "audio/noraFog.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      308001,
+      342245,
+      858389
+    ]
+  ],
+  "audio/noraHello.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      342245,
+      373321,
+      858389
+    ]
+  ],
+  "audio/noraHelp.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      373321,
+      406389,
+      858389
+    ]
+  ],
+  "audio/noraNear.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      406389,
+      436721,
+      858389
+    ]
+  ],
+  "audio/noraSeat.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      436721,
+      472261,
+      858389
+    ]
+  ],
+  "audio/noraSee.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      472261,
+      503865,
+      858389
+    ]
+  ],
+  "audio/noraSpace.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      503865,
+      534845,
+      858389
+    ]
+  ],
+  "audio/noraTrack.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      534845,
+      578785,
+      858389
+    ]
+  ],
+  "audio/noraTrust.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      578785,
+      608925,
+      858389
+    ]
+  ],
+  "audio/noraWait.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      608925,
+      639905,
+      858389
+    ]
+  ],
+  "audio/nuzzle.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      639905,
+      653809,
+      858389
+    ]
+  ],
+  "audio/reply.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      653809,
+      676605,
+      858389
+    ]
+  ],
+  "audio/ridge.mp3": [
+    [
+      "assets/sound-4.caedf250c9.bin",
+      676605,
+      858389,
+      858389
+    ],
+    [
+      "assets/sound-5.1d714912ca.bin",
+      0,
+      814386,
+      858389
+    ]
+  ],
+  "audio/roseFeed.mp3": [
+    [
+      "assets/sound-5.1d714912ca.bin",
+      814386,
+      847190,
+      858389
+    ]
+  ],
+  "audio/roseHome.mp3": [
+    [
+      "assets/sound-5.1d714912ca.bin",
+      847190,
+      858389,
+      858389
+    ],
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      0,
+      27029,
+      858385
+    ]
+  ],
+  "audio/roseOther.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      27029,
+      63673,
+      858385
+    ]
+  ],
+  "audio/rosePath.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      63673,
+      107421,
+      858385
+    ]
+  ],
+  "audio/roseQuiet.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      107421,
+      142481,
+      858385
+    ]
+  ],
+  "audio/roseRain.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      142481,
+      180085,
+      858385
+    ]
+  ],
+  "audio/roseSlow.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      180085,
+      219129,
+      858385
+    ]
+  ],
+  "audio/roseStory.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      219129,
+      270437,
+      858385
+    ]
+  ],
+  "audio/roseTrust.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      270437,
+      303025,
+      858385
+    ]
+  ],
+  "audio/scent.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      303025,
+      341349,
+      858385
+    ]
+  ],
+  "audio/soft.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      341349,
+      352157,
+      858385
+    ]
+  ],
+  "audio/train.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      352157,
+      401269,
+      858385
+    ]
+  ],
+  "audio/wardEscape.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      401269,
+      436209,
+      858385
+    ]
+  ],
+  "audio/wardGate.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      436209,
+      484445,
+      858385
+    ]
+  ],
+  "audio/wardHold.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      484445,
+      521977,
+      858385
+    ]
+  ],
+  "audio/wardHome.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      521977,
+      566109,
+      858385
+    ]
+  ],
+  "audio/wardListen.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      566109,
+      605585,
+      858385
+    ]
+  ],
+  "audio/wardMore.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      605585,
+      641941,
+      858385
+    ]
+  ],
+  "audio/wardPen.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      641941,
+      681393,
+      858385
+    ]
+  ],
+  "audio/wardReport.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      681393,
+      715541,
+      858385
+    ]
+  ],
+  "audio/wardStop.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      715541,
+      748417,
+      858385
+    ]
+  ],
+  "audio/wardWatch.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      748417,
+      786021,
+      858385
+    ]
+  ],
+  "audio/warm.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      786021,
+      833753,
+      858385
+    ]
+  ],
+  "audio/willow.mp3": [
+    [
+      "assets/sound-6.874ebfb1bb.bin",
+      833753,
+      858385,
+      858385
+    ]
+  ]
+}
