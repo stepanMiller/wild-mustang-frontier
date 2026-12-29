@@ -111,6 +111,9 @@ h1 strong{font-size:16.63cqw;color:#edbf71;margin:.12em 0 .15em;letter-spacing:.
 #variants{display:flex;gap:1em}
 .option{font-size:clamp(18px,2.847vmin,26px);padding:.83em 1.349em;font-weight:420}
 .option svg{color:var(--gold);width:1.64em;height:1.64em}
+#porch{position:absolute;display:flex;top:var(--top);left:var(--left);right:var(--right);justify-content:space-between;align-items:center;gap:8px}
+#roomTitle{font:700 clamp(18px,3.25vmin,28px)/1 var(--body);background:#201810cc;padding:.51em .82em;text-align:center;border-radius:3px}
+#street{font:500 clamp(15px,2.67vmin,22px) var(--ui);min-width:106px;padding:9px 20px;width:auto;gap:.46em}
 #photoTools{display:flex;align-items:flex-end;justify-content:space-between;padding:var(--top) var(--right) var(--bottom) var(--left);background:linear-gradient(transparent 72%,#160d0941)}
 #photoTools button{width:var(--big);height:var(--big);font-size:calc(var(--big)*.4)}
 #photoSubject{color:#fff7e4;text-shadow:0 1px 4px black;font-size:clamp(18px,2.95vmin,36px)}
