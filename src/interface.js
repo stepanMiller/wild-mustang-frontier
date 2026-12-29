@@ -74,7 +74,9 @@ export class Interface{
  hud(dt){
     const {story:s,cinema,photo,input,lens,ride,options}=this.app
     const c=s.chat,film=s.movie,choose=!!s.choices
-    const gameplay=!film&&!choose&&!photo
+    const gameplay=!film&&!choose&&!photo&&!s.visit
+    show('porch',!!s.visit)
+    if(s.visit)txt('roomTitle',s.visit.house.name)
     show('controls',gameplay);show('letterbox',!!film&&!photo);show('choice',choose&&!photo)
     show('photoTools',photo)
     show('lastLine',c.cue?.shot==='sunset'&&c.ratio>.138)
@@ -178,7 +180,7 @@ export class Interface{
       page+=row('heart','Золотая кнопка показывает, что можно сделать. Кольцо у ворот потяни на себя.')
       page+=row('fast','Включи галоп для скачки. Нажми снова, чтобы сбавить ход.')+row('call','Позови лошадей и слушай, откуда они ответят.')+row('bow','Опусти голову, чтобы показать дружелюбие.')+row('jump','Разгонись и прыгай перед бревном.')
       page+=row('camera','Веди пальцем по пейзажу и своди два пальца для обзора. Поменяй камеру, чтобы посмотреть глазами Янтаря.')
-      page+=row('photo','Встань рядом со зверем и включи фотокамеру. Можно сохранить снимок. У входа в дом загляни внутрь.')
+      page+=row('photo','Встань рядом со зверем и включи фотокамеру. Можно сохранить снимок. На прогулке остановись перед крыльцом. Нажми «Заглянуть» и веди пальцем, чтобы осмотреть комнату.')
       page+='<h3>Клавиатура</h3><p>WASD или стрелки для движения, Shift для галопа, пробел для прыжка. E для действия, F для зова, Q для поклона, G для подсказки, C для камеры, M для карты, P для фото, R для повтора и Esc для паузы.</p>'
    }else if(name==='reset'){
       page='<p>Начать '+(app.slot==='roam'?'прогулку':'историю')+' сначала? Сохранение в этом режиме заменится. Открытия в дневнике останутся.</p>'+brass('Оставить моё приключение','','back')+badge('new','Да, начать сначала','','','wide')

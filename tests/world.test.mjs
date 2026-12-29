@@ -6,7 +6,7 @@ import {start,simulate,map} from './road.mjs'
 import {speech,cast} from '../src/dialogue.js'
 import sounds from '../src/sound.json' with {type:'json'}
 import art from '../src/art.json' with {type:'json'}
-import {START,ground,BORDER} from '../src/land.js'
+import {START,ground,height,BORDER} from '../src/land.js'
 import {dist} from '../src/core.js'
 import {Riding} from '../src/riding.js'
 import {Space} from '../src/space.js'
@@ -65,6 +65,11 @@ test('Unusable positions fall back to the meadow and never leave the world',()=>
   const p=space.solve({x:2000,z:-123},0,true)
   assert.ok(Math.hypot(p.x,p.z)<=BORDER+.001)
   assert.ok(Number.isFinite(ground(p.x,p.z)))
+})
+test('The westbound trail leaves the rail yard without a vertical step',()=>{
+ for(let z=5;z<55;z+=.5)for(let x=-100;x<-60;x+=.25){
+    assert.ok(Math.abs(height(x-.003,z)-height(x+.003,z))<.02,[x,z].join(','))
+ }
 })
 test('An engine travelling in either direction yields to the herd and resumes',()=>{
   const {front}=map(),engine=front.train

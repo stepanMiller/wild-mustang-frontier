@@ -20,15 +20,20 @@ export class Controls{
   for(const k of ['lostpointercapture','pointercancel','pointerup'])pad.addEventListener(k,stop)
   const canvas=app.renderer.domElement
   canvas.addEventListener('pointerdown',e=>{
-    if(!this.active&&!app.photo)return
+    if(!this.active&&!app.photo&&!app.story?.visit)return
     e.preventDefault();canvas.setPointerCapture(e.pointerId)
     this.drag.set(e.pointerId,{x:e.clientX,y:e.clientY})
   })
   canvas.addEventListener('pointermove',e=>{
     const entry=this.drag.get(e.pointerId)
-    if(!entry||!this.active&&!app.photo)return
+    if(!entry||!this.active&&!app.photo&&!app.story?.visit)return
     const dx=e.clientX-entry.x,dy=e.clientY-entry.y
-    if(this.drag.size>1){
+    const view=app.story?.visit
+    if(view){
+       view.touched=true
+       view.yaw=clamp(view.yaw-dx*.0059,-1.17,1.17)
+       view.pitch=clamp(view.pitch+dy*.0046,-.61,.685)
+    }else if(this.drag.size>1){
       const other=Array.from(this.drag.values()).find(q=>q!==entry)
       const a=Math.hypot(entry.x-other.x,entry.y-other.y)
       const b=Math.hypot(e.clientX-other.x,e.clientY-other.y)

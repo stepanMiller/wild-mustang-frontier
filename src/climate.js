@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {TAU,clamp,mix,smooth,ease,rng,fract} from './core.js'
-import {WATER,river,ground,creek,shore} from './land.js'
+import {WATER,river,riverWidth,ground,creek,creekWidth,shore} from './land.js'
 
 const color=hex=>new T.Color(hex)
 const sunDay=color(0xffeed2),sunDusk=color(0xffad62),moon=color(0xbddaff)
@@ -153,29 +153,35 @@ export class Climate{
    this.ripples.push(a.set(x,z,this.elapsed,power))
  }
  createWater(){
-   const verts=[],ids=[],depth=[]
-   const strip=(lo,hi,fn,side,n)=>{
-     let off=verts.length/3
-     for(let i=lo;i<=hi;i+=2){
-       const c=fn(i),wide=side?52:13
-       for(let j=0;j<=n;j++){
-         const across=wide*(j/n*2-1)
-         const x=side?c+across:i,z=side?i:c+across
-         verts.push(x,WATER,z)
-         depth.push(clamp(-shore(x,z)/7))
-         if(i<hi&&j<n){
-           const a=off+j,b=off+j+n+1
-           ids.push(a,b,a+1,b,b+1,a+1)
+   // Cull by reach. The old single river mesh crossed the entire frustum.
+   const geometries=[]
+   const strip=(lo,hi,fn,side)=>{
+     const count=side?10:6
+     for(let start=lo;start<hi;start+=120){
+       const verts=[],ids=[],depth=[],end=Math.min(start+120,hi)
+       let off=0
+       for(let i=start;i<=end;i+=2){
+         const c=fn(i),wide=side?riverWidth(i)+5:creekWidth(i)+5.7
+         for(let j=0;j<=count;j++){
+           const across=wide*(j/count*2-1)
+           const x=side?c+across:i,z=side?i:c+across
+           verts.push(x,WATER,z)
+           depth.push(clamp(-shore(x,z)/7))
+           if(i<end&&j<count){
+             const a=off+j,b=off+j+count+1
+             ids.push(a,b,a+1,b,b+1,a+1)
+           }
          }
+         off+=count+1
        }
-       off+=n+1
+       const g=new T.BufferGeometry()
+       g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+       g.setAttribute('depth',new T.Float32BufferAttribute(depth,1))
+       g.setIndex(ids);g.computeBoundingSphere()
+       geometries.push(g)
      }
    }
-   strip(-1552,1552,river,true,22);strip(140,1552,creek,false,6)
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute(verts,3))
-   g.setAttribute('depth',new T.Float32BufferAttribute(depth,1))
-   g.setIndex(ids)
+   strip(-1552,1552,river,true);strip(136,1552,creek,false)
    const material=new T.ShaderMaterial({
      uniforms:{...this.uniforms,events:{value:this.ripples},fogDensity:{value:0},fogColor:{value:new T.Color()}},
      fog:true,side:T.DoubleSide,
@@ -226,7 +232,13 @@ export class Climate{
          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,1.-exp(-fogDensity*fogDensity*dist*dist));
        }`
    })
-   const surface=new T.Mesh(g,material)
+   const surface=new T.Group()
+   this.waterMaterial=material
+   for(const g of geometries){
+     const mesh=new T.Mesh(g,material)
+     mesh.name='River bend'
+     surface.add(mesh)
+   }
    surface.name='The Copper / Willow Creek'
    return surface
  }

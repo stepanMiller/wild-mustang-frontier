@@ -63,7 +63,10 @@ export class Surfaces{
        float twin=1.-smoothstep(.01,.055,abs(rut-.177));
        float wheel=twin*(1.-smoothstep(3.,7.,abs(worldXZ.x)))*(1.-smoothstep(39.,58.,abs(worldXZ.y)));
        soil=mix(soil,vec3(dots)*vec3(1.11,.76,.52),.35)*(1.-wheel*.195);
-       vec3 turf=mix(grass*vec3(.68,.68,.47),humus*vec3(.92,.97,.79),forest);
+       float grainWind=.5+.31*sin(worldXZ.y*.31+.83*sin(worldXZ.x*.226))+.19*sin(worldXZ.x*.91+3.*grass.g);
+       vec3 pasture=mix(vec3(.622,.617,.436),vec3(.8,.788,.496),grainWind);
+       vec3 turf=mix(grass*pasture,humus*vec3(.89,1.081,.746),forest);
+       turf=mix(turf,turf.bgr*vec3(.946,1.16,.544),.088+.117*grainWind);
        vec3 stone=mix(rock*vec3(.95,.94,.87),soil*vec3(1.38,1.16,1.16),ochre);
        vec3 earth=mix(mix(turf,stone,shale),soil*vec3(1.64,1.91,2.21),edge);
        float crag=shale*ochre;
@@ -96,7 +99,7 @@ export class Surfaces{
   return m
  }
  leaves(grass){
-  const m=new T.MeshLambertMaterial({map:grass?grassMap():this.library.textures.leaves,alphaTest:grass?.35:.37,side:T.DoubleSide,vertexColors:true})
+  const m=new T.MeshLambertMaterial({map:grass?grassMap():this.library.textures.leaves,alphaTest:grass?.207:.345,alphaToCoverage:true,side:T.DoubleSide,vertexColors:true})
   m.customProgramCacheKey=()=>grass?'seedheads':'needles'
   m.onBeforeCompile=s=>{
     const u=this.uniforms
@@ -116,7 +119,7 @@ export class Surfaces{
     `+(grass?'transformed.y-=flex*smoothstep(26.,54.,edge)*.99;':''))
     s.fragmentShader=insert(s.fragmentShader,'#include <common>','varying float edge;')
     s.fragmentShader=insert(s.fragmentShader,'#include <map_fragment>',grass?
-      'diffuseColor.rgb*=vec3(1.2,1.31,1.32);diffuseColor.a*=1.-smoothstep(41.,62.,edge);':
+      'diffuseColor.rgb*=vec3(1.19,1.28,1.22);diffuseColor.a*=1.-smoothstep(37.,61.,edge);':
       'diffuseColor.rgb*=vec3(1.84,1.71,1.88);diffuseColor.a*=1.+smoothstep(16.,118.,edge)*.88;')
     s.fragmentShader=insert(s.fragmentShader,'#include <normal_fragment_begin>','normal=normalize(mix(normal,viewMatrix[1].xyz,.76));')
   }

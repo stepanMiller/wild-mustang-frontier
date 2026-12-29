@@ -61,7 +61,8 @@ function bindWorkClothes(lib,walker,key){
  walker.root.updateMatrixWorld(true)
  const skeleton=new T.Skeleton(rig.bones)
  obj.bind(skeleton,new T.Matrix4())
- obj.castShadow=obj.receiveShadow=true;obj.frustumCulled=false
+ obj.castShadow=obj.receiveShadow=true
+ obj.boundingSphere=new T.Sphere(new T.Vector3(0,.97,0),1.79)
  original.visible=false
  walker.root.add(obj)
  return obj
@@ -132,6 +133,11 @@ export class Resident{
    const a=this.lot
    const f=(hour+(this.index%5)*.143)%24
    const near=this.remote
+   // At noon Clay checks the creaking step. In the afternoon Isaac
+   // brings the mail from the depot and May waits under the porch.
+   if(this.id==='clay'&&hour>=11.72&&hour<13.73)return ['repairs',place(-5.27,17.53)]
+   if(this.id==='may'&&hour>=11.72&&hour<13.73)return ['open',this.porch]
+   if(this.id==='isaac'&&hour>=16.12&&hour<18.38)return ['mail',place(-5.45,19.18)]
    if(f<5.85||f>=21.15)return ['home',this.house]
    if(f<7.68)return ['open',this.porch]
    if(f<11.77)return ['work',this.house]
@@ -152,8 +158,14 @@ export class Resident{
    if(job===this.lastSchedule&&!instant)return
    const a=this.lot
    const path=[this.house,local(a,0,a.hd-1.14),this.porch,this.door,this.street]
+   const errands={
+      repairs:[place(-3.09,1.673),place(-4.211,15.14),place(-5.27,17.53)],
+      mail:[place(-16.4,1.41),place(-3.16,1.274),place(-3.717,16.863),place(-5.45,19.18)]
+   }
    if(job==='visit')path.push(goal)
-   const end=job==='home'||job==='work'?0:job==='open'?2:job==='noon'?4:5
+   if(errands[job])path.push(...errands[job])
+   const end=job==='home'||job==='work'?0:job==='open'?2:job==='noon'?4:path.length-1
+   if(errands[this.lastSchedule]&&!errands[job])path.push(...errands[this.lastSchedule])
    if(instant){
      this.x=goal.x;this.z=goal.z;this.y=floorAt(this.x,this.z,a.y)
      this.path=[];this.wait=0
@@ -196,7 +208,9 @@ export class Resident{
    let target=this.path[0]
    while(target&&dist(this,target)<.207){this.path.shift();target=this.path[0]}
    let h=this.dir,rate=0
-   if(close||this.gesture>0){
+   if(this.conversation){
+     h=this.conversation.yaw
+   }else if(close||this.gesture>0){
      h=Math.atan2(p.x-this.x,p.z-this.z)
      if(close&&clock.elapsed-this.lastVoice>39&&p.speed<4.1)this.say(clock.elapsed)
    }else if(target&&this.wait<=0){
@@ -206,7 +220,8 @@ export class Resident{
        if(other===this||other.index>this.index||sq(other.x-this.x,other.z-this.z)>1.22)continue
        if((other.x-this.x)*sn+(other.z-this.z)*cs>0)h+=.46
      }
-   }else if(this.lastSchedule==='work')h+=Math.PI
+   }else if(this.lastSchedule==='mail'||this.lastSchedule==='repairs')h=-Math.PI/2
+   else if(this.lastSchedule==='work')h+=Math.PI
    else if(this.lastSchedule==='home')h+=Math.sin(this.index)+Math.PI*.83
    else h+=Math.sin(clock.elapsed*.487+this.phase)*.393
    this.heading+=turn(this.heading,h)*(1-Math.exp(-dt*5.1))
@@ -224,7 +239,7 @@ export class Resident{
    if(!active)return
    this.node.position.set(this.x,this.y,this.z);this.node.rotation.y=this.heading
    this.shadow.position.set(this.x,this.y+.014,this.z)
-   this.action=rate>.05?'walk':this.lastSchedule==='work'&&!close?this.activity:'idle'
+   this.action=rate>.05?'walk':this.lastSchedule==='work'&&!close&&!this.conversation&&this.gesture<=0?this.activity:'idle'
    if(this.tool)this.tool.visible=this.action==='hammer'
    this.timer+=dt
    if(this.timer>(near?.026:.103)||dt===0){

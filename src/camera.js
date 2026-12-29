@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {ground,WATER} from './land.js'
+import {ground,WATER,local} from './land.js'
 import {atHouse,LEVEL} from './space.js'
 import {clamp,ease,mix,smooth,turn,TAU} from './core.js'
 export class Lens{
@@ -35,6 +35,22 @@ export class Lens{
    this.camera.fov=portrait?42:32
    this.camera.setViewOffset(innerWidth,innerHeight,portrait?0:-innerWidth*.206,portrait?-innerHeight*.046:0,innerWidth,innerHeight)
    this.camera.updateProjectionMatrix()
+ }
+ threshold(view){
+   const {camera}=this,a=view.house
+   if(camera.view?.enabled)camera.clearViewOffset()
+   // The player stays on the street. Follow the horse's gaze through the
+   // opening door and leave the residents free to move through the room.
+   const reach=smooth(.05,1.21,view.age)
+   const p=local(a,0,a.hd+mix(2.18,-.227,reach))
+   const yaw=view.touched?view.yaw:Math.sin(view.age*.414)*.068
+   const aim=local(a,-Math.sin(yaw)*4,a.hd+mix(2.18,-.227,reach)-Math.cos(yaw)*4)
+   const y=a.y+1.607+.016*Math.sin(view.age*1.626)
+   camera.position.set(p.x,y,p.z)
+   camera.lookAt(aim.x,y-4*Math.tan(view.pitch),aim.z)
+   camera.fov=mix(62,camera.aspect<1?79:61,reach)
+   camera.updateProjectionMatrix();camera.updateMatrixWorld()
+   return {inside:a,firstPerson:true,hideHorse:true,hidePlayer:true}
  }
  step(dt,ride,time,photo=false){
    const p=ride.p,mounted=ride.mounted

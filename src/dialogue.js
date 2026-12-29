@@ -104,6 +104,7 @@ export class Dialogue{
      const c=host.actorFor(id)
      if(!c||c.active===false)continue
      const speaking=c===a
+     c.conversation=null
      c.mouth=ease(c.mouth||0,speaking?v:0,37,dt)
      c.nod=ease(c.nod||0,speaking?Math.sin(t*3.14)*.36:a&&dist(a,c)<6?.41*Math.sin(3.83*t)*smooth(1.2,2,t):0,5.26,dt)
      let other=host.actorFor(byRole[id])
@@ -113,6 +114,9 @@ export class Dialogue{
      let look=0
      if((speaking||target===a||dist(c,host.p)<5)&&target!==c){
        look=clamp(turn(c.heading,bearing(c,target)),-.59,.59)
+     }
+     if(this.ambient&&this.cue?.to&&(speaking||id===this.cue.to)&&target&&target!==c&&dist(c,target)<6.1){
+       c.conversation={yaw:bearing(c,target)}
      }
      c.look=ease(c.look||0,look,5.6,dt)
      c.mood=speaking?(gestures[this.id]||'speak'):(c.posture||'')

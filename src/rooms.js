@@ -1,6 +1,7 @@
-import {Kit,FLAT,METAL,LIT,GLASS} from './builder.js'
-import {WOOD,BOARDS,PLANK,LOG,PLASTER,IRON,DARK,BARK} from './surface.js'
-import {LEVEL,PORCH} from './space.js'
+import {print} from './prints.js'
+import {Kit,FLAT,METAL,LIT} from './builder.js'
+import {WOOD,BOARDS,PLANK,PLASTER,DARK,BARK} from './surface.js'
+import {LEVEL} from './space.js'
 import {crate} from './fronts.js'
 import {rng,TAU} from './core.js'
 
@@ -46,17 +47,90 @@ function carpet(b,x,y,z,w,d,tone){
    for(let side of [-1,1])b.box(u,y+.041,z+side*d*.25,.152,.014,.152,oat,FLAT,.785)
  }
 }
-function frame(b,x,y,z,w,h,seed){
- b.box(x,y,z,w,.99*h,.076,0x462f22)
- b.box(x,y,z+.042,w*.87,h*.84,.026,0x8eadae,FLAT)
- b.box(x,y-.165*h,z+.065,w*.87,h*.49,.023,0xb79161,FLAT)
- for(let i=0;i<4;i++){
-    const s=h*(.18+.21*seed())
-    b.box(x+(i-1.5)*w*.17,y-h*.033,z+.084,s,.032,s,0x6c796a,FLAT,0,.79,1.57)
+function horseshoe(b,x,y,z,s,metal=iron){
+ const pos=j=>[x+Math.cos(j)*s,y+Math.sin(j)*s*1.13,z]
+ for(let i=0;i<14;i++){
+   const t=2.387+i*.333
+   b.beam(pos(t),pos(t+.347),s*.23,s*.152,metal,METAL)
+   if(i%3===0){
+     const [u,v]=pos(t)
+     b.rod([u,v,z+s*.08],[u,v,z+s*.092],s*.064,s*.052,copper,METAL,5)
+   }
  }
- for(let k of [-1,1]){
-  b.box(x+w*.445*k,y,z+.066,.041,h*.876,.046,copper,METAL)
-  b.box(x,y+h*.428*k,z+.066,w*.927,.046,.042,copper,METAL)
+}
+function bench(b,x,z){
+ for(const s of [-1,1]){
+   b.box(x+s*1.16,.243,z,.117,.48,.44,brown)
+   b.box(x+s*1.16,.52,z-.23,.112,1.04,.109,brown)
+   b.box(x+s*1.16,.685,z,.121,.083,.61,brown)
+ }
+ for(let i=0;i<3;i++){
+    b.box(x,.462,z-.12+i*.183,2.78,.082,.173,0xb0743e,PLANK)
+    b.box(x,.67+i*.174,z-.242,2.78,.154,.078,0x875537,PLANK)
+ }
+}
+function trunk(b,x,y,z,w=.88){
+ b.box(x,y+.225,z,w,.45,.523,0x6a412a,DARK)
+ b.box(x,y+.424,z,w+.009,.087,.545,0xa36636)
+ for(const s of [-1,1])b.box(x+s*w*.336,y+.225,z,.061,.482,.549,0x402b23,FLAT)
+ for(const s of [-1,1])b.box(x+s*w*.336,y+.346,z+.28,.071,.078,.014,copper,METAL)
+ b.box(x,y+.292,z+.304,w*.263,.058,.097,brown)
+}
+function keg(b,x,y,z,scale=1){
+ const turn=(h,k,s,t,col,tile)=>b.rod([x,y+scale*h,z],[x,y+scale*k,z],scale*s,scale*t,col,tile,11)
+ turn(0,.427,.253,.323,0xa27242,BOARDS);turn(.427,.821,.323,.253,0x975d33,BOARDS)
+ for(const v of [.091,.33,.67]){
+   const r=.343-Math.abs(v-.425)*.164
+   turn(v,v+.061,r,r,iron,METAL)
+ }
+}
+function apothecary(b,x,y,z,k=1){
+ const tone=[0x3b6862,0x783f26,0x394f3a,0xab6438][k%4],v=.112+.042*(k%3)
+ b.rod([x,y,z],[x,y+v,z],.064,.067,tone,METAL)
+ b.rod([x,y+.043,z],[x,y+v-.026,z],.067,.069,paper,FLAT)
+ b.rod([x,y+v,z],[x,y+v+.054,z],.067,.032,tone,METAL)
+ b.rod([x,y+v+.054,z],[x,y+v+.099,z],.031,.031,tone,METAL)
+ b.rod([x,y+v+.099,z],[x,y+v+.132,z],.034,.036,copper,METAL)
+}
+function basket(b,x,y,z,r){
+ b.rod([x,y,z],[x,y+.152,z],.205,.273,0x9f7035,BARK,12)
+ for(let i=0;i<3;i++)b.rod([x,y+.026+i*.059,z],[x,y+.041+i*.059,z],.228+i*.026,.229+i*.026,oat,BARK,12)
+ for(let j=0;j<12;j++){
+    const t=j*TAU/9,d=j<9?.182:.078,u=x+Math.cos(t)*d,v=z+Math.sin(t)*d,h=y+(j<9?.166:.228)
+    const color=r()<.7?0xa72b18:0xd2a139
+    b.rod([u,h-.043,v],[u,h+.017,v],.043,.068,color,FLAT)
+    b.rod([u,h+.017,v],[u,h+.053,v],.068,.038,color,FLAT)
+    b.rod([u,h+.053,v],[u-.016,h+.084,v],.008,.004,0x526237,FLAT,4)
+ }
+}
+function leather(b,x,y,z){
+ // Bridle, reins, brass bits and two loops of hemp rope on a wooden rack.
+ b.box(x,y,z,2.144,.187,.178,0x78452a,PLANK)
+ for(const [i,dx] of [-.734,-.148,.501].entries()){
+   const u=x+dx,rope=i===2
+   b.rod([u,y,z],[u,y+.042,z+.237],.035,.029,copper,METAL)
+   for(let l=0;l<(rope?4:1);l++){
+      const m=.19+l*.023,n=(rope?.341:.524)+l*.025
+      const point=t=>[u+Math.sin(t)*m,y+.046-n+n*Math.cos(t),z+.159+l*.017]
+      for(let j=0;j<19;j++)b.beam(point(TAU*j/19),point(TAU*(j+1.032)/19),rope?.029:.063,.038,rope?oat:0x462720,rope?BARK:FLAT)
+   }
+   if(!rope){
+     for(const s of [-1,1]){
+       b.box(u+s*.186,y-.539,z+.199,.089,.117,.031,copper,METAL)
+       b.box(u+s*.186,y-.539,z+.213,.058,.078,.018,brown,FLAT)
+     }
+     b.box(u,y-.714,z+.183,.47,.104,.076,i?0xa24b2c:brown)
+   }
+ }
+}
+function scale(b,x,y,z){
+ b.rod([x,y,z],[x,y+.115,z],.19,.106,iron,METAL)
+ b.rod([x,y,z],[x,y+.597,z],.031,.019,copper,METAL)
+ b.box(x,y+.57,z,.701,.042,.034,copper,METAL)
+ for(const s of [-1,1]){
+   const u=x+s*.309
+   for(const a of [0,2.09,4.19])b.rod([u,y+.573,z],[u+.163*Math.cos(a),y+.222,z+.163*Math.sin(a)],.006,.006,iron,METAL,4)
+   b.rod([u,y+.157,z],[u,y+.222,z],.075,.178,copper,METAL,13)
  }
 }
 function cabinet(b,x,y,z,w,r,style){
@@ -141,7 +215,20 @@ function dinner(b,x,y,z){
 }
 export function interiors(a,group,surf,space,index){
  const {hw:w,hd:d,id}=a,b=new Kit(),r=rng(747+index)
- const solid=(u,v,w,d,h,level=0)=>space.furniture(a,u,v,w,d,h,level)
+ const prints=[],contact=[]
+ const solid=(u,v,w,d,h,level=0)=>{
+    space.furniture(a,u,v,w,d,h,level)
+    if(h>.55)contact.push([u,level+.011,v,w*1.57+.57,d*1.49+.69,.86])
+ }
+ const frame=(x,y,z,w,h,kind='art')=>{
+   b.box(x,y,z,w,.99*h,.076,0x462f22)
+   for(const k of [-1,1]){
+     b.box(x+w*.445*k,y,z+.066,.041,h*.876,.046,copper,METAL)
+     b.box(x,y+h*.428*k,z+.066,w*.927,.046,.042,copper,METAL)
+     b.box(x,y+h*.48*k,z+.049,w+.054,.069,.056,brown)
+   }
+   prints.push([kind,index+prints.length*17+1,x,y,z,w,h])
+ }
  const end=-d+.607,deskZ=-.52
  const lodge=['hotel','ranch','cabin'].includes(id)
  const special=id==='forge'||id==='mill'
@@ -169,7 +256,10 @@ export function interiors(a,group,surf,space,index){
      dinner(b,-w*.461,0,.5);solid(-w*.461,.5,1.65,1.84,1.08)
      carpet(b,-w*.415,0,.6,3.226,2.684,0x8b4535)
      cabinet(b,.316,0,end-.127,2.13,r,'books');solid(.316,end,2.3,.63,2.44)
-     frame(b,-w*.14,2.13,-d+.217,1.676,.945,r)
+     frame(2.52,2.038,-d+.217,id==='hotel'?2.341:1.996,1.253)
+     lantern(b,.36,2.5,end-.117,.67)
+     horseshoe(b,-w+1.85,2.49,end+.416,.253,copper)
+     basket(b,-w*.461+.342,.883,.56,r)
      if(id==='hotel'){
        table(b,1.505,0,-1.402,2.257,.741)
        solid(1.505,-1.402,2.26,.741,.92)
@@ -180,15 +270,35 @@ export function interiors(a,group,surf,space,index){
      }
    }else{
      table(b,1.27,0,end+.109,3.06,.913);solid(1.27,end+.109,3.09,1,1.12)
+     if(id==='forge'){
+       b.box(1.183,2.37,-d+.213,3.062,.231,.127,0x935934,PLANK)
+       for(let i=0;i<5;i++)horseshoe(b,.03+i*.566,2.17,-d+.342,.171+(i%2)*.044,i%2?iron:copper)
+     }else frame(1.21,2.255,-d+.242,2.13,1.28)
      for(let i=0;i<6;i++){
        const x=.09+i*.405
        b.box(x,1.1,end,.075,.586,.057,iron,METAL,0,-.255)
        b.box(x+.043,1.321,end,.25,.074,.073,0x67503c)
      }
-     b.rod([-1.192,0,-.43],[-1.192,.66,-.43],.422,.366,brown,BARK)
-     b.box(-1.192,.746,-.43,.664,.19,.388,iron,METAL)
-     b.box(-1.192,.941,-.43,1.038,.192,.463,0x47464a,METAL)
-     solid(-1.192,-.43,1.19,.714,1.14)
+     if(id==='forge'){
+       b.rod([-1.192,0,-.43],[-1.192,.66,-.43],.422,.366,brown,BARK,11)
+       b.box(-1.192,.728,-.43,.815,.147,.392,iron,METAL)
+       b.rod([-1.192,.736,-.43],[-1.192,.934,-.43],.169,.213,0x413b39,METAL)
+       b.box(-1.192,.956,-.43,.674,.153,.33,0x4c4743,METAL)
+       b.rod([-.856,.95,-.43],[-.499,1.011,-.43],.106,.015,0x675c55,METAL)
+       b.box(-1.509,1.041,-.43,.273,.058,.158,0xe4723e,LIT)
+       solid(-1.192,-.43,1.39,.714,1.14)
+       keg(b,-3.71,0,.356,1.27);keg(b,-3.449,0,1.236)
+       solid(-3.58,.795,1.112,1.873,1.09)
+     }else{
+       const x=-1.992,z=-.21
+       b.box(x,.32,z,1.527,.62,1.53,0xad7746,BOARDS)
+       for(let i=0;i<2;i++)b.rod([x,.64+i*.272,z],[x,.889+i*.272,z],.831,.834,i?0xb09171:0x897865,PLASTER,19)
+       b.rod([x,1.138,z],[x,3.119,z],.099,.099,brown,BARK,9)
+       b.box(x,1.36,z,1.91,.145,.158,0x986039)
+       solid(x,z,1.679,1.67,2.23)
+       keg(b,2.639,0,-1.1,1.16)
+       solid(2.638,-1.1,.741,.741,1.05)
+     }
      for(let j=0;j<3;j++)crate(b,w-1.266,.008,d-1.22-j,1.03,.68+.1*j,.92)
      solid(w-1.266,d-2.22,1.08,3.168,1)
    }
@@ -210,11 +320,45 @@ export function interiors(a,group,surf,space,index){
    solid(x0,deskZ,width+.166,.941,1.155)
    lantern(b,x0-width*.389,1.16,deskZ)
    b.box(x0+width*.33,1.18,deskZ,.63,.066,.38,0xd3ba8d,FLAT,.17)
-   for(let k=0;k<4;k++){
-     b.box(x0-1.1+k*.18,1.247,deskZ-.075,.128,.176,.125,canvas[k],FLAT)
-     b.box(x0-1.1+k*.18,1.354,deskZ-.075,.061,.042,.06,copper,METAL)
+   if(['store','doctor'].includes(id)){
+     scale(b,x0-.913,1.16,deskZ)
+     for(let k=0;k<5;k++)apothecary(b,x0-.29+k*.205,1.16,deskZ-.079,k)
+   }else if(id==='saddles'){
+     leather(b,w-1.674,2.572,-d+.195)
+     leather(b,x0,1.068,deskZ+.477)
+     horseshoe(b,x0-1.917,.67,deskZ+.504,.172,copper)
+   }else{
+     for(let k=0;k<5;k++){
+       const dx=x0-.781
+       b.box(dx,1.186+k*.048,deskZ-.117,.54,.044,.357,k%2?paper:oat,FLAT,.171*r())
+     }
+     apothecary(b,x0-.165,1.16,deskZ-.218)
+     b.rod([x0-.165,1.381,deskZ-.218],[x0-.042,1.723,deskZ-.283],.007,.021,0xe8d1a2,FLAT,6)
    }
-   frame(b,w-1.786,1.88,-d+.214,1.945,1.415,r)
+   // A poster in each shop. Keep the boarding times in sight of the entrance.
+   if(id==='depot'){
+     frame(.827,1.914,-d+.214,2.734,1.812,id)
+     bench(b,3.798,.565);solid(3.798,.565,2.78,.679,1.077)
+     trunk(b,2.562,0,1.358);trunk(b,2.483,.493,1.34,.69)
+     solid(2.558,1.36,.934,.627,1.021)
+     lantern(b,x0+width*.454,1.164,deskZ)
+   }else if(id!=='saddles')frame(id==='store'?3.039:w-1.65,1.923,-d+.214,2.057,1.524,id)
+   if(id==='store'){
+      table(b,-w+3.361,0,1.833,2.301,1.14)
+      solid(-w+3.361,1.833,2.38,1.18,1.24)
+      for(let i=0;i<3;i++)basket(b,-w+2.669+i*.681,.872,1.821,r)
+      keg(b,-w+4.091,0,2.788,1.03)
+      solid(-w+4.091,2.788,.712,.712,.97)
+   }
+   if(id==='post'){
+      for(let j=0;j<3;j++)trunk(b,2.782+(j%2)*1.066,j===2?.498:0,.82-j*.073)
+      solid(3.316,.756,2.026,.705,.994)
+      carpet(b,-.02,0,1.828,2.63,1.947,0x775745)
+   }
+   if(id==='office'||id==='doctor'){
+      seat(b,2.29,0,.12);solid(2.29,.12,.575,.553,1.07)
+      carpet(b,0,0,1.56,2.917,1.99,id==='doctor'?0x526753:0x934d32)
+   }
    if(id==='print'){pressMachine(b,-w+1.319,0,1.968);solid(-w+1.319,1.968,1.45,1.174,1.68)}
    else if(id==='doctor'){bed(b,-w+1.27,0,1.9,0xa5b4a4);solid(-w+1.27,1.9,1.58,2.354,1.16)}
    else{
@@ -226,7 +370,7 @@ export function interiors(a,group,surf,space,index){
  if(a.stories>1){
    const y=LEVEL
    bed(b,-w+1.565,y,-d+2.16,canvas[index%7]);solid(-w+1.565,-d+2.16,1.58,2.29,.94,y)
-   frame(b,-w+1.579,y+1.959,-d+.18,1.54,.99,r)
+   frame(-w+1.579,y+1.959,-d+.18,1.54,.99)
    table(b,-.177,y,-d+1.16,2.164,.846)
    solid(-.177,-d+1.16,2.201,.96,1.24,y)
    lantern(b,.526,y+.88,-d+1.161)
@@ -236,6 +380,10 @@ export function interiors(a,group,surf,space,index){
    solid(-w+1.479,d-1.62,2.12,.668,2.52,y)
  }
  const room=b.finish(surf,group,false)
+ if(surf.library?.textures){
+   for(const info of prints)print(room,...info)
+   for(const size of contact)surf.shadowSpot(room,...size)
+ }
  room.name='Inside / '+a.title
  return room
 }

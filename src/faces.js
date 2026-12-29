@@ -230,7 +230,8 @@ function skirt(walker,older){
  geo.computeVertexNormals()
  const d=new T.SkinnedMesh(geo,new T.MeshStandardMaterial({roughness:.937,vertexColors:true,side:T.DoubleSide}))
  d.bind(new T.Skeleton(rig),new T.Matrix4())
- d.castShadow=d.receiveShadow=true;d.frustumCulled=false;walker.root.add(d)
+ d.castShadow=d.receiveShadow=true
+ d.boundingSphere=new T.Sphere(new T.Vector3(0,.89,0),1.42);walker.root.add(d)
 }
 function uniform(surf,walker,officer){
  const b=new Kit(),gold=0xd2a252,navy=0x212c40

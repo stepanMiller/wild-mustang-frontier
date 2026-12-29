@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {rng,TAU,smooth,noise} from './core.js'
 import {height,reserved,shore,dirt,bridgeAt,forest,townArea} from './land.js'
+import {atHouse} from './space.js'
 import {v,TUFT} from './builder.js'
 
 // Eight seed heads and bunch grasses drawn once, not rebuilt per frame.
@@ -12,24 +13,24 @@ export function grassMap(){
  for(let k=0;k<8;k++){
    ctx.save();ctx.translate((k%4)*384+192,Math.floor(k/4)*384+381)
    ctx.beginPath();ctx.rect(-190,-378,380,378);ctx.clip()
-   const tuft=k%4===2,flowers=k>=6
-   for(let j=0;j<(tuft?152:298);j++){
+   const tuft=k===2||k===6,flowers=k>=6,brush=k===0||k===3
+   for(let j=0;j<(tuft?99:brush?211:127);j++){
      const q=(r()-.5)*2
-     const spread=tuft?48:151
-     const x=q*spread,y=16-r()*32
-     const full=tuft?1.1:1-.45*Math.abs(q)**5
-     const seed=r()<.073
-     const h=(69+r()*164+(seed?68:0))*full
-     const bend=q*(tuft?106:24)*r()+(r()-.39)*h*.51
+     const spread=tuft?42:107
+     const x=q*spread,y=22-r()*51
+     const full=(tuft?1.02:.92)-.34*Math.abs(q)**1.5
+     const seed=r()<(flowers?.153:brush?.037:.117)
+     const h=(seed?277+r()*74:59+r()**1.5*203)*full
+     const bend=q*(tuft?117:56)*r()+((r()-.48)*.37+.12)*h
      const tipX=x+bend,tipY=y-h,midX=x+bend*.16-(r()-.5)*h*.19,midY=y-h*(.54+r()*.32)
-     const value=94+r()*112
+     const value=(seed?162:121)+r()*(seed?77:118)
      const rgb=b=>'rgb('+Math.round(value*b*1.03)+','+Math.round(value*b)+','+Math.round(value*b*.87)+')'
      const gradient=ctx.createLinearGradient(x,6,tipX,tipY)
-     gradient.addColorStop(0,rgb(.32));gradient.addColorStop(.54,rgb(.86));gradient.addColorStop(1,rgb(1.13))
+     gradient.addColorStop(0,rgb(.616));gradient.addColorStop(.54,rgb(.934));gradient.addColorStop(1,rgb(1.144))
      ctx.strokeStyle=ctx.fillStyle=gradient
-     ctx.lineWidth=seed?1.9:3.25
+     ctx.lineWidth=seed?1.64:2.18
      ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(midX,midY,tipX,tipY)
-     if(!seed){ctx.quadraticCurveTo(midX+r()*8,midY,x+2,y);ctx.fill()}
+     if(!seed){ctx.quadraticCurveTo(midX+r()*5,midY,x+2,y);ctx.fill()}
      ctx.stroke()
      if(!seed)continue
      ctx.save();ctx.translate(tipX,tipY);ctx.rotate((tipX-midX)/h*.78)
@@ -52,16 +53,18 @@ export function grassMap(){
    ctx.restore()
  }
  const texture=new T.CanvasTexture(c)
+ texture.anisotropy=2
  texture.flipY=false;texture.colorSpace=T.SRGBColorSpace
  return texture
 }
-const straw=new T.Color(0xae8c55),oat=new T.Color(0xdec184),green=new T.Color(0x8c9f54),sage=new T.Color(0x98a66c)
+const straw=new T.Color(0xb99756),oat=new T.Color(0xd2b870),green=new T.Color(0x859857),sage=new T.Color(0xa7a75e)
 export function addGrass(b,ix,iz,quality){
  const r=rng(Math.imul(ix,73856093)^Math.imul(iz,19349663)^626)
- const side=24,count=quality===2?720:quality?503:310
+ const side=24,count=quality===2?1110:quality?856:494
  for(let i=0;i<count;i++){
    const x=(ix+r())*side,z=(iz+r())*side
    if((Math.abs(x)<23&&Math.abs(z)<43)||reserved(x,z,-6)&&!townArea(x,z))continue
+   if(atHouse(x,z,1.44))continue
    const bank=shore(x,z)
    if(Math.abs(x+59.32)<3.068&&z>-282&&z<143)continue
    if(bank<.56||bridgeAt(x,z,2.62))continue
@@ -69,22 +72,22 @@ export function addGrass(b,ix,iz,quality){
    if(track<-.16+r()*.42)continue
    const patch=noise(x*.195,z*.195)*.44+noise(x*.062,z*.062)*.45+noise(x*.031,z*.031)*.52
    const y=height(x,z)
-   if(patch<-.62&&i%5||Math.abs(height(x+.9,z)-y)>.61)continue
+   if(patch<-.76&&i%3||Math.abs(height(x+.9,z)-y)>.61)continue
    const greenZone=smooth(.46,1.06,forest(x,z))*.92+(1-smooth(5,18,bank))*.86+smooth(.2,.7,patch)*.23
-   const scale=(.91+patch*.57+.5*r())*(.37+.63*smooth(.14,1.84,track))
+   const scale=(.86+patch*.419+.47*r())*(.31+.69*smooth(.14,2.47,track))
    if(scale<.26)continue
-   const h=(.47+.26*(1-smooth(3,13,bank)))*scale*(.76+r()*.92)
+   const h=(.56+.24*(1-smooth(3,13,bank))+.049*noise(z*.13,x*.23))*scale*(.75+r()*.749)
    const tuft=i%7===0
-   const w=(tuft?.82:1.7+r()*.44)*h*(quality===0?1.36:1)
-   const color=straw.clone().lerp(oat,r()).lerp(i%4?green:sage,Math.min(1,greenZone*.89)).multiplyScalar(.64+r()*.76)
+   const w=(tuft?1.21:1.83+r()*.811)*h*(quality===0?1.21:1)
+   const color=straw.clone().lerp(oat,r()).lerp(i%4?green:sage,Math.min(1,greenZone*.91+.071)).multiplyScalar(.73+r()*.54)
    let k=tuft?2:i%13===1?6+i%2:[0,1,3,4,5][Math.floor(5*r())]
    const sx=k%4/4,sy=k>3?.5:0
    const uv=[sx+.002,sy+.003,sx+.248,sy+.497]
    const yaw=TAU*r()
-   for(let j=0;j<2;j++){
+   for(let j=0;j<(i%5?2:1);j++){
      const a=yaw+j*1.58,dx=Math.cos(a)*w,dz=Math.sin(a)*w
      const dy=height(x+dx*.48,z+dz*.48)-height(x-dx*.48,z-dz*.48)
-     b.card(v(x,y-.07,z),v(dx,dy,dz),v((r()-.5)*.18,h,0),color,uv,h*.87,true,1.12+r()*.18)
+     b.card(v(x,y-.079,z),v(dx,dy,dz),v((r()-.5)*.18,h,0),color,uv,h*.68,true,.995+r()*.161)
    }
  }
 }

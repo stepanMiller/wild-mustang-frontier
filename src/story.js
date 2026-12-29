@@ -67,7 +67,7 @@ export class Story{
  get chapter(){return chapterOf(this.id)}
  get movie(){return this.chat.film}
  get free(){return this.id==='wild'}
- get frozen(){return !!(this.movie||this.choices||this.work)}
+ get frozen(){return !!(this.movie||this.choices||this.work||this.visit)}
  actorFor(id){
     if(id==='amber'||id==='narr')return this.p
     const a=this.roles[id]
@@ -581,6 +581,10 @@ export class Story{
  interact(key='action'){
    const f=this.flags,m=this.roles,p=this.p
    if(key==='repeat'){this.chat.repeat();return}
+   if(this.visit){
+     if(key==='action'||key==='outside'){this.visit=null;this.ride.resetAim=true;this.checkpointNow()}
+     return
+   }
    if(key==='skip'){if(this.movie)this.chat.skip();return}
    if(this.choices){this.chain(key);return}
    if(this.movie||this.work)return
@@ -755,7 +759,8 @@ export class Story{
       }
    }
    this.chat.cycle(dt)
-   this.steer(dt,input)
+   if(this.visit)this.visit.age+=dt
+   else this.steer(dt,input)
    const m=this.roles,p=this.p
    const old=this.id
    this.live(dt)
@@ -976,6 +981,13 @@ export class Story{
     const p=this.p,m=this.roles,f=this.flags
     const near=(a,r)=>dist(p,a)<r
     const offer=(title,button,icon,kind)=>({title,hint:'',button,icon,kind,ready:true})
+    if(!p.jump&&p.speed<4.1&&!this.race){
+      for(const house of Object.values(byId)){
+        if(Math.abs(house.x-p.x)>15||Math.abs(house.z-p.z)>15)continue
+        const door=porch(house,3.97)
+        if(dist(p,door)<2.42)return {...offer(house.name,'Заглянуть','camera','door'),house}
+      }
+    }
     if(near(m.willow,4.847))return offer('Рядом с мамой',f.follow?'Отдохнуть':'Гулять вместе','heart','together')
     if(near(m.nora,5.216))return offer('Нора',f.trust?'Поприветствовать':'Познакомиться','bow','nora')
     if(near(railBell,3.847))return offer('Станция','Позвонить','bell','bell')
@@ -990,6 +1002,25 @@ export class Story{
  freeAction(t){
    const m=this.roles,f=this.flags
    switch(t.kind){
+    case 'door':{
+      const house=t.house
+      this.visit={house,age:0,yaw:0,pitch:.075,touched:false}
+      this.ride.guide.clear()
+      this.p.speed=this.p.turnSpeed=0
+      this.p.heading=bearing(this.p,house)
+      this.effect('soft')
+      const host=this.residents?.all.find(a=>a.lot===house&&!a.scenePart&&dist(a,house)<house.hd+1.5)
+      if(host&&!host.conversation&&this.climate.elapsed-host.lastVoice>21)host.say(this.climate.elapsed)
+      const owners={post:'may',forge:'clay',ranch:'ben',depot:'isaac'}
+      const who=owners[house.id],owner=who&&this.actorFor(who)
+      const lines={may:f.returned?'mayThanks':'',isaac:f.bell?'isaacHi':'',ben:'benHello',clay:f.returned?'clayHi':''}
+      const line=lines[who]
+      if(line&&owner&&dist(owner,house)<9.6&&!this.chat.busy&&!(this.chat.memory[line]>this.time)){
+        this.chat.memory[line]=this.time+175
+        this.chat.play([line],{ambient:true})
+      }
+      break
+    }
     case 'together':f.follow=!f.follow;this.trace.reset(this.p);this.bow=2.14;this.effect('nuzzle');break
     case 'greet':this.bow=1.844;this.answer(this.closestHorse(),'soft');break
     case 'nora':
@@ -1057,7 +1088,7 @@ export class Story{
       if(homeRace&&!m.clay.active){
         place(m.clay,67,169.15,-2.326,{riding:true});place(m.ben,68.4,166,-.7)
       }
-      if(m.clay.active&&!this.choices&&!this.movie&&d(m.clay)>83)m.clay.active=false
+      if(m.clay.active&&!this.choices&&!this.movie&&d(m.clay)>83){m.clay.active=false;m.clay.riding=false}
       if(m.ben.active&&d(m.ben)>78)m.ben.active=false
     }
     const chase=this.recall>0
@@ -1086,26 +1117,32 @@ export class Story{
        if(!actor||actor.active===false||dist(p,actor)>r)return
      }
      c.memory[key]=t+timeout
-     c.play(lines,{ambient:true})
+     const roles=[...new Set(lines.map(k=>speech[k].who))]
+     const exchange=roles.length===2?lines.map(id=>({id,to:roles.find(k=>k!==speech[id].who)})):lines
+     c.play(exchange,{ambient:true})
    }
    hear(['nedRain'],14,rain)
-   hear(['wardWatch','nedJoke','wardListen'],10.4,this.free&&f.returned)
+   hear(['wardWatch','nedJoke','wardListen'],10.4,this.free&&!!f.returned)
    hear(['wardReport','nedHay','wardMore'])
    hear(['roseRain'],16,rain)
    hear(['noraFog'],17,fog)
    hear(['noraSeat','roseQuiet'])
-   hear(['roseHome'],17,f.returned)
-   hear(['roseFeed','noraApple'],12,f.trust)
+   hear(['roseHome'],17,!!f.returned)
+   hear(['roseFeed','noraApple'],12,!!f.trust)
    hear(['roseStory'],13.8)
    hear(['mayRain'],14,rain)
    hear(['isaacSleep'],16,night)
-   hear(['mayWork','claySteps'],24.1,!night)
-   hear(['isaacMail','mayMail'],25,!night)
-   hear(['isaacHi'],13,f.bell)
-   hear(['mayThanks'],14,f.returned)
+   const meeting=(a,b)=>{
+     const l=this.actorFor(a),r=this.actorFor(b)
+     return l&&r&&l.active!==false&&r.active!==false&&!l.riding&&!r.riding&&dist(l,r)<5.19
+   }
+   hear(['mayWork','claySteps'],14,!night&&meeting('may','clay'))
+   hear(['isaacMail','mayMail'],14,!night&&meeting('isaac','may'))
+   hear(['isaacHi'],13,!!f.bell)
+   hear(['mayThanks'],14,!!f.returned)
    hear(['clayWork'],17,!night&&!m.clay.riding)
-   hear(['clayHi'],9,f.returned)
-   hear(['benPlace'],14,f.returned)
+   hear(['clayHi'],9,!!f.returned)
+   hear(['benPlace'],14,!!f.returned)
    hear(['benHello'],8.46)
  }
 }

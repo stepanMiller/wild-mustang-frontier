@@ -10,6 +10,7 @@ export const tasks=[
  ['gallop','Быстрее ветра','Проскачи галопом сто метров подряд.'],
  ['ridge','Верхняя тропа','Найди Орлиный склон, Красные столбы и Двух сестёр.'],
  ['race','Два яблока','Заверши скачку с Клэем от Вольного луга до мельницы.'],
+ ['guest','Любопытный нос','Загляни с крыльца в три разных дома.'],
  ['map','Следопыт','Открой все места на карте долины.']
 ]
 export const shelters=Object.fromEntries(Object.values(byId).map(a=>[a.id,{...porch(a,4.87),title:a.name,id:a.id,radius:2.515}]))
@@ -17,7 +18,7 @@ export const homeSite={id:'home',title:'Вольный луг',x:62,z:167,story:
 export const places=[homeSite,...sites]
 export class Journal{
  constructor(saved){
-   this.data={seen:{},photos:{},medals:{},feet:0,...saved}
+   this.data={seen:{},photos:{},medals:{},rooms:{},feet:0,...saved}
    this.meters=0;this.timer=0;this.startEdge=0
  }
  picture(key){if(species[key])this.data.photos[key]=true}
@@ -50,6 +51,8 @@ export class Journal{
    if(app.climate.night>.61&&dist(p,site.camp)<13.46)award('stars')
    const near=app.wildlife.near
    if(near?.species==='horse'&&dist(p,near)<8.618&&p.speed<1.85&&p.bow>.347)award('water')
+   if(s.visit?.age>1.25)data.rooms[s.visit.house.id]=true
+   if(this.count('rooms')>=3&&!s.visit)award('guest')
    if(this.count('photos')>=4)award('press')
    if(this.count('seen')===places.length)award('map')
    if(this.meters>=100)award('gallop')

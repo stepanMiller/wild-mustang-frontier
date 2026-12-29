@@ -59,10 +59,10 @@ export class Settlement{
    group.add(surf.library.prop('coach',-41.32,0,7.584,1.64,2.5))
    space.rect(-41.32,7.58,4.63,2.32,0,3.28)
    for(let i=0;i<5;i++){
-     crate(b,-50+i*1.04,.03,-4.006,1.02,.83,.891)
-     if(i%3===0)crate(b,-50+i*1.04,.863,-4,.932,.776,.68)
+     crate(b,-52.25+i*1.04,.03,-4.006,1.02,.83,.891)
+     if(i%3===0)crate(b,-52.25+i*1.04,.863,-4,.932,.776,.68)
    }
-   space.rect(-47.92,-4,5.38,1.03,-.153,1.69)
+   space.rect(-50.17,-4,5.38,1.03,-.153,1.69)
    for(let i=0;i<7;i++)this.kegs.push({x:-36+i%4,z:-5.1+Math.floor(i/4),group,scale:.91+this.r()*.2})
    space.rect(-34.46,-4.7,4.01,1.935,-.14,1.042)
    for(const k of [-1,1]){
@@ -131,6 +131,7 @@ export class Settlement{
    b=new Kit()
    for(const [x,z] of [[site.camp.x+4,site.camp.z+4],[site.camp.x-4,site.camp.z-2]]){
      const y=height(x,z)-.09
+     space.rect(x,z,3.47,4.19,y-.33,y+2.67)
      b.beam([x,y+2.55,z-2.05],[x,y+2.55,z+2.15],.12,.112,0x483024)
      for(const k of [-1,1]){
        b.box(x,y+1.27,z+k*2,.106,2.68,.12,0x5d3c25)
@@ -156,8 +157,8 @@ export class Settlement{
    }
    for(const [parent,kit] of this.casks)kit.finish(surf,parent)
  }
- step(p,dt,climate,people=[]){
-   this.inside=atHouse(p.x,p.z)
+ step(p,dt,climate,people=[],visit=null){
+   this.inside=visit?.house||atHouse(p.x,p.z)
    for(const h of this.houses){
      const {a}=h,d2=sq(a.x-p.x,a.z-p.z)
      h.group.visible=d2<416**2
@@ -174,7 +175,7 @@ export class Settlement{
        if(Math.abs(at.u)<1.32&&Math.abs(at.v-a.hd)<1.77){npc=true;break}
      }
      for(const {door,side,level} of h.doors){
-       const open=approach&&Math.abs(p.y-a.y-level*LEVEL)<1.05||npc&&!level
+       const open=visit?.house===a&&!level||approach&&Math.abs(p.y-a.y-level*LEVEL)<1.05||npc&&!level
        door.rotation.y=ease(door.rotation.y,open?-side*1.49:0,open?12:3.14,dt)
      }
    }
@@ -192,8 +193,15 @@ export class Settlement{
      if(current&&i===0){
        const floor=p.y>current.y+2.43?LEVEL:0
        light.position.set(current.x,current.y+floor+2.51,current.z+.4)
-       light.intensity=17+climate.night*10+.56*Math.sin(climate.elapsed*8.09)
+       light.intensity=visit?26+climate.night*7:17+climate.night*10+.56*Math.sin(climate.elapsed*8.09)
+     }else if(visit&&current&&i===1){
+       const lodge=['ranch','cabin','hotel','forge','mill'].includes(current.id)
+       const fire=local(current,lodge?-current.hw+1.85:1.547,lodge?-current.hd+1.87:current.hd*.55)
+       light.position.set(fire.x,current.y+(lodge?1.13:2.39),fire.z)
+       light.color.set(lodge?0xff973e:0xffe0b0)
+       light.intensity=lodge?11+1.36*Math.sin(climate.elapsed*9):7.5
      }else if(point){
+       light.color.set(0xffb462)
        light.position.set(point.x,point.y,point.z)
        light.intensity=(.49+climate.night*10.62)*(1-smooth(12,26,Math.sqrt(i?next:best)))
      }

@@ -187,10 +187,11 @@ class Game{
    climate.step(step,p)
    this.terrain.update(p,climate);this.eco.update(p)
    this.residents.step(step,climate,p)
-   this.town.step(p,step,climate,this.residents.all)
+   this.town.step(p,step,climate,this.residents.all,story.visit)
    front.step(step,p,climate,story.walls,story.ensemble)
    let view
    if(!this.started)view=this.cinema.intro(p,this.titleTime)
+   else if(story.visit)view=this.lens.threshold(story.visit)
    else if(story.movie&&!photo)view=this.cinema.frame(story,front)
    else view=this.lens.step(dt,ride,climate.elapsed,photo)
    climate.frame(camera,!!view.inside)
@@ -198,7 +199,7 @@ class Game{
    this.hero.step(step,ride,camera,climate,view,this.started?audio:null,!this.started)
    this.wildlife.step(p,step,climate)
    if(this.started){
-     const yaw=story.movie?Math.atan2(-camera.matrixWorld.elements[8],-camera.matrixWorld.elements[10]):this.lens.yaw
+     const yaw=story.movie||story.visit?Math.atan2(-camera.matrixWorld.elements[8],-camera.matrixWorld.elements[10]):this.lens.yaw
      if(play){
        audio.tick(dt,p,yaw,climate,front,this.residents,story)
        this.journal.step(this,dt)
@@ -328,6 +329,12 @@ class Game{
     if(!this.ready||this.busy){if(action==='reload')location.reload();return}
     const s=this.story,p=s.p
     if(action==='reload'){this.save();location.reload();return}
+    if(s.visit&&!this.dialog&&this.started&&!['pause','sound','repeat'].includes(action)){
+       if(['action','outside','back'].includes(action)){
+         s.interact('outside');this.input.reset();this.output();this.ui.hud(0)
+       }
+       return
+    }
     if(action==='back'){
        if(this.dialog){
          if(['reset','cast','lines'].includes(this.dialog))this.panel(this.dialog==='reset'?'pause':'journal')

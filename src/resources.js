@@ -74,7 +74,13 @@ export class Library{
        g.scene.traverse(n=>{
          if(n.isMesh){
            n.castShadow=n.receiveShadow=true
-           if(n.isSkinnedMesh)n.frustumCulled=false
+           if(n.isSkinnedMesh){
+             // Clips are in place. Cover the motion of neck, legs and reins
+             // while allowing the camera AND shadow frusta to reject a rig.
+             n.computeBoundingSphere()
+             n.boundingSphere.radius*=1.52
+             n.frustumCulled=true
+           }
            if(n.material.map)n.material.map.anisotropy=2
          }
        })

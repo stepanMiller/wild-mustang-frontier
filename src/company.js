@@ -74,6 +74,13 @@ class Part{
    const a=this.state,d=dist(p,a),clock=a.clock||climate.elapsed
    const h=a.heading||0,speed=a.speed||0
    this.show(true)
+   const casts=d<(a.riding?47:36)
+   if(this.casting!==casts||this.saddle!==a.riding){
+      this.saddle=a.riding;this.casting=casts
+      const update=o=>{if(o.isSkinnedMesh)o.castShadow=casts}
+      this.obj.traverse(update)
+      if(this.mount&&this.walker)this.mount.body.traverse(update)
+   }
    this.spare+=dt
    if(d>38&&this.spare<(d>85?.167:.069)&&dt>0)return
    const flow=this.spare;this.spare=0
