@@ -120,7 +120,7 @@ export class Surfaces{
     s.fragmentShader=insert(s.fragmentShader,'#include <common>','varying float edge;')
     s.fragmentShader=insert(s.fragmentShader,'#include <map_fragment>',grass?
       'diffuseColor.rgb*=vec3(1.19,1.28,1.22);diffuseColor.a*=edge<0.?1.26*smoothstep(16.,37.,-edge)*(1.-smoothstep(88.,131.,-edge)):1.-smoothstep(37.,61.,edge);':
-      'diffuseColor.rgb*=vec3(1.84,1.71,1.88);diffuseColor.a*=1.+smoothstep(16.,118.,edge)*.88;')
+      'diffuseColor.rgb*=vec3(1.84,1.71,1.88);diffuseColor.a*=(1.+smoothstep(16.,118.,edge)*.88)*smoothstep(.965,2.441,vViewPosition.z);')
     s.fragmentShader=insert(s.fragmentShader,'#include <normal_fragment_begin>','normal=normalize(mix(normal,viewMatrix[1].xyz,.76));')
   }
   return m

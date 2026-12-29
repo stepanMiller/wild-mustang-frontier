@@ -130,10 +130,17 @@ export class Space{
  }
  camera(a,b){
    const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y,len=Math.sqrt(dx*dx+dy*dy+dz*dz)
+   // Gather the streamed trees and boulders once for the whole camera arm.
+   // A branch passing the lens fades independently in the foliage shader.
+   const natural=this.ecology?.colliders((a.x+b.x)*.5,(a.z+b.z)*.5,len*.5+.24)
    const steps=Math.max(1,Math.ceil(len*6.2))
    for(let i=1;i<=steps;i++){
      const t=i/steps,x=a.x+dx*t,z=a.z+dz*t,y=a.y+dy*t
      if(ground(x,z)+.25>=y)return Math.max(.03,(i-1)/steps)
+     if(natural)for(const c of natural){
+       if(y<c.base||y>c.top+.14)continue
+       if(sq(x-c.x,z-c.z)<(c.r+.198)**2)return Math.max(.039,(i-1)/steps)
+     }
      let block=false
      this.around(x,z,.15,s=>{
        if(s.mode==='horse'||y>s.max+.08||y<s.min||s.a||s.max-s.min<1.42)return

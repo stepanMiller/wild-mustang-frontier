@@ -6,7 +6,9 @@ import {TAU,noise,clamp,mix,rng,sq,smooth} from './core.js'
 import {height,forest,reserved,dirt,shore,townArea,river,WATER,bridgeAt} from './land.js'
 
 const deciduous=[[.015,.11,.159,.236],[.188,.004,.492,.225]]
-const fronds=[[.159,.196,.264,.352],[.319,.24,.47,.414],[.304,.007,.472,.181],[.105,.005,.202,.124]]
+// Inset each twig from the neighbouring bark strips and sawed-off twigs.
+// The lower right corner of the fir tile contains an opaque cut end.
+const fronds=[[.156,.198,.318,.394],[.103,.023,.209,.16],[.314,.015,.472,.194],[.319,.211,.443,.386]]
 const leaves=[[.623,.006,.998,.214],[.505,.164,.677,.312],[.634,.279,.948,.493]]
 const clumps=[[.097,.87,.251,.941],[.288,.872,.414,.934],[.115,.94,.248,.999],[.286,.938,.41,.998]]
 const grasses=[0xf4d995,0xcaa961,0xd9b66d,0xffe5ae,0xd1c082]
@@ -32,8 +34,16 @@ function pine(b,p,h,r,lod){
      if(!lod&&j%2===0)b.rod(centre,centre.clone().addScaledVector(end,.78),.032,.006,0x755e44,BARK,4,false)
      if(!lod){
        b.card(centre,across,end,tone,random(r,fronds),.26,false,1+t*.43)
-       const dr=centre.clone().addScaledVector(end,.68);dr.y-=rad*.38
-       b.card(dr,across.clone().multiplyScalar(.95),v(.04,rad*.99,.026),tone,fronds[1],.41,false,1.27+t*.36)
+       const dr=centre.clone().addScaledVector(end,.61);dr.y-=rad*.378
+       const upright=dir.clone().multiplyScalar(.239*rad)
+       upright.y=rad*.975
+       b.card(dr,across.clone().multiplyScalar(1.086),upright,tone,fronds[(i+j)%3],.31,false,1.286+t*.36)
+       if(j<layers-2){
+         const fan=dr.clone().addScaledVector(across,((i+j)%2?.26:-.22))
+         fan.y+=.11*rad
+         const tangent=across.clone().multiplyScalar(.784).addScaledVector(dir,(i%2?-.436:.461)*rad)
+         b.card(fan,tangent,v(.11,rad*.643,-.073),tone,fronds[(i+2)%3],.27,false,1.17+t*.42)
+       }
      }else{
        const foot=centre.clone().addScaledVector(end,.65);foot.y-=h*.11
        b.card(foot,across.multiplyScalar(1.57),v(0,h*.31,0),tone,fronds[2],.24,false,1.15+t*.41)
@@ -259,8 +269,8 @@ export class Ecology{
     for(let iz=Math.floor((z-r-5)/64);iz<=Math.floor((z+r+5)/64);iz++){
       const tile=this.wood.get(ix+iz*4096)
       if(!tile)continue
-      for(const tree of tile.data.trees)if(sq(x-tree.x,z-tree.z)<(r+.94)**2)this.near.push({x:tree.x,z:tree.z,r:tree.h*.027})
-      for(const rock of tile.data.rocks)if(rock.size>.74&&sq(x-rock.x,z-rock.z)<(r+rock.size)**2)this.near.push({x:rock.x,z:rock.z,r:.52*rock.size})
+      for(const tree of tile.data.trees)if(sq(x-tree.x,z-tree.z)<(r+.94)**2)this.near.push({x:tree.x,z:tree.z,r:tree.h*.027,base:tree.y,top:tree.y+tree.h*.825})
+      for(const rock of tile.data.rocks)if(rock.size>.74&&sq(x-rock.x,z-rock.z)<(r+rock.size)**2)this.near.push({x:rock.x,z:rock.z,r:.52*rock.size,base:rock.y-.22*rock.size,top:rock.y+rock.size*(rock.shape?.562:.738)})
     }
    return this.near
  }

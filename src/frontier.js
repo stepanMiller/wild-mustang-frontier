@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {hearth as buildFire} from './hearth.js'
 import {Kit,FLAT,LIT,METAL,GLASS,v} from './builder.js'
 import {WOOD,PLANK,BOARDS,LOG,IRON,BARK,DARK,PLASTER,STONE,MOSS} from './surface.js'
 import {height,ground,site,FORT,CAMP,PLATFORM} from './land.js'
@@ -331,11 +332,7 @@ function camp(world){
    surf.shadowSpot(hearth,x,y+.012,z,r*4.059,r*4.056,.93)
  }
  const y=ground(51,-114)
- for(let k=0;k<15;k++){
-   const a=k*TAU/15
-   b.box(51.8+.906*Math.sin(a),y+.127,-110+.906*Math.cos(a),.39,.331,.377,k%2?0x83736a:0x807365,STONE,a,.111)
-   if(k%3===1)b.rod([51.8+.61*Math.sin(a),y+.143,-110+.61*Math.cos(a)],[51.8,y+.667,-110],.094,.053,0x412c21,BARK)
- }
+ world.fire=buildFire(world.town,hearth,b,51.8,-110)
  box(51.8,-110,y,.834,.862,.794,space)
  const rack=(x,z)=>{
    for(const k of both){
@@ -352,18 +349,7 @@ function camp(world){
  for(let k=0;k<4;k++)crate(b,53+k%2*.937,y,-120+Math.floor(k/2)*.92)
  box(53.5,-119.55,y,1,.96,1,space)
  for(const k of both)b.rod([49+k*1.226,y+.167,-107],[49+k*1.477,y+.189,-104.3],.197,.223,0x704b30,BARK)
- const a=world.town.flames
- a.push({x:51.8,y:y+.91,z:-110})
  b.finish(surf,hearth)
- const light=new T.PointLight(0xff9138,0,7.7,1.792)
- light.position.set(51.8,y+.78,-110);hearth.add(light);world.fireLight=light
- const fire=[]
- for(let i=0;i<9;i++){
-   const f=new T.Mesh(new T.ConeGeometry(.144,.941,6),new T.MeshBasicMaterial({color:i%2?0xffb342:0xffeb9b,transparent:true,opacity:.712,depthWrite:false}))
-   f.position.set(51.8+Math.sin(i*1.439)*.268,y+.535,-110+.28*Math.cos(i*1.439))
-   hearth.add(f);fire.push(f)
- }
- world.fire=fire
 }
 function railWorks(world){
  const {surf,space,press,works}=world,b=new Kit()
@@ -533,14 +519,7 @@ export class Frontier{
    this.clock+=dt
    for(const [k,g] of Object.entries(this.gates))g.step(dt,state[k]??true,instant)
    if(this.fort.visible)this.flag(this.clock,climate.uniforms.wind.value)
-   if(this.hearth.visible){
-     const u=climate.elapsed
-     this.fireLight.intensity=2+climate.night*4.11+.384*Math.sin(7.21*u)+.516*Math.sin(15.51*u)
-     for(const [i,f] of this.fire.entries()){
-       f.scale.y=.676+.235*Math.sin(i*5+u*9.072)+.226*Math.sin(i*6+u*14)
-       f.rotation.z=.166*Math.sin(u*8.31+i)
-     }
-   }
+   this.fire.step(climate,p)
    this.train.step(dt,p,climate,state.train,actors)
    this.ring=Math.max(0,this.ring-dt)
    this.bell.rotation.z=Math.sin(this.ring*12)*this.ring*.761

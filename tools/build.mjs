@@ -35,7 +35,11 @@ export async function single(dest,list){
  const css=(await read('interface.css')).replace(/url\((fonts\/[^)]+)\)/g,(_,path)=>'url('+data[path]+')')
  const code=(await read('frontier.js')).replace(/<\/script/gi,'<\\/script')
  const packed=Object.fromEntries(Object.entries(data).filter(([file])=>file.endsWith('.bin')||file.endsWith('.mp3')))
+ const notices=await Promise.all(list.filter(file=>file.endsWith('.txt')).map(async file=>[file,await read(file)]))
+ // The single-file build travels without the fonts and licenses folders.
+ const embedded=JSON.stringify(Object.fromEntries(notices)).replaceAll('<','\\u003c')
  const html=(await read('index.html')).replace(/<link rel="manifest".*\n/,'')
+  .replace('</head>',()=>'<script type="application/json" id="frontier-licenses">'+embedded+'</script>\n</head>')
   .replace('href="brand.svg"','href="'+data['brand.svg']+'"').replace('href="touch.png"','href="'+data['touch.png']+'"')
   .replace('<link rel="stylesheet" href="interface.css">',()=>'<style>'+css+'</style>')
   .replace('<script src="frontier.js" defer></script>',()=>'<script>globalThis.FRONTIER_FILES='+JSON.stringify(packed)+'<\/script><script>'+code+'</script>')

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {storyPerson,perform} from './faces.js'
-import {offer} from './sharing.js'
+import {offer,nuzzle} from './sharing.js'
 import {Rig} from './rig.js'
 import {Mustang} from './horse.js'
 import {height,ground,WATER,wet} from './land.js'
@@ -149,6 +149,7 @@ export class Company{
        offer(part,mustang)
      }
    }
+   if(p.nuzzle&&active.has('willow'))nuzzle(mustang,this.parts.get('willow').mount,p.nuzzle)
    for(const [id,part] of this.parts)if(!active.has(id))part.show(false)
  }
 }

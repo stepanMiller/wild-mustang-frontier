@@ -1,3 +1,4 @@
+import {hearth} from './hearth.js'
 import * as T from 'three'
 import {Kit,FLAT,LIT,METAL,v} from './builder.js'
 import {WOOD,PLANK,BOARDS,IRON,BARK,DARK,PLASTER} from './surface.js'
@@ -139,6 +140,9 @@ export class Settlement{
        b.beam([x+2.34*k,y,z-2.48],[x,y+2.456,z-2.057],.021,.022,0x543b24)
      }
    }
+   const x=site.camp.x+3.064,z=site.camp.z-3.293,y=height(x,z)
+   this.fire=hearth(this,camp,b,x,z,.81)
+   space.rect(x,z,1.595,1.595,y-.24,y+.762)
    b.finish(surf,camp)
    for(const {x,z,group,scale} of this.kegs){
      if(!this.casks.has(group))this.casks.set(group,new Kit())
@@ -180,6 +184,7 @@ export class Settlement{
      }
    }
    for(const {group,x,z,range} of this.clusters)group.visible=sq(x-p.x,z-p.z)<range**2
+   this.fire.step(climate,p)
    for(const wheel of this.wheels)if(wheel.parent.visible)wheel.rotation.z-=dt*(.46+climate.uniforms.wind.value)
    const current=this.inside
    let nearest=null,second=null,best=Infinity,next=Infinity
@@ -201,9 +206,11 @@ export class Settlement{
        light.color.set(lodge?0xff973e:0xffe0b0)
        light.intensity=lodge?11+1.36*Math.sin(climate.elapsed*9):7.5
      }else if(point){
-       light.color.set(0xffb462)
+       light.color.set(point.hearth?0xff8b38:0xffb462)
        light.position.set(point.x,point.y,point.z)
-       light.intensity=(.49+climate.night*10.62)*(1-smooth(12,26,Math.sqrt(i?next:best)))
+       const t=climate.elapsed
+       const power=point.hearth?3.11+climate.night*10.6+1.167*Math.sin(t*7.21)+1.27*Math.sin(t*14.18):.49+climate.night*10.62
+       light.intensity=power*(1-smooth(12,26,Math.sqrt(i?next:best)))
      }
    }
  }

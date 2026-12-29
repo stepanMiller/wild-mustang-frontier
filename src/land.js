@@ -100,6 +100,7 @@ export function dirt(x,z){
 export const townArea=(x,z,pad=0)=>x>-64-pad&&x<43+pad&&Math.abs(z)<57+pad
 export function reserved(x,z,pad=0){
  if(townArea(x,z,pad))return true
+ if(Math.abs(x-site.camp.x)<10+pad&&Math.abs(z-site.camp.z)<10+pad)return true
  if(Math.abs(x-FORT.x)<46+pad&&Math.abs(z-FORT.z)<39+pad)return true
  if(Math.abs(x-CAMP.x)<17+pad&&Math.abs(z-CAMP.z)<16+pad)return true
  if(Math.abs(x-PLATFORM.x)<5.4+pad&&Math.abs(z)<299)return true
@@ -139,7 +140,7 @@ function baseHeight(x,z){
  h+=rim*(39+foothills*98+47*noise(90+x*.002,z*.002))
  return h
 }
-const farms=[[FORT.x,FORT.z,46,39],[CAMP.x,CAMP.z,17,14],[-227,158,52,32],[355,-341,17,17],[402,305,30,28]]
+const farms=[[FORT.x,FORT.z,46,39],[CAMP.x,CAMP.z,17,14],[-227,158,52,32],[355,-341,17,17],[402,305,30,28],[site.camp.x,site.camp.z,9,9]]
 for(const p of farms)p[4]=baseHeight(p[0],p[1])
 export function height(x,z){
  if(Math.abs(x)<24&&Math.abs(z)<49)return 0

@@ -76,6 +76,29 @@ export class Cinema{
      case 'women':this.pair(g,r,1.69,5.67,1,24,.6,1.39);break
      case 'reach':this.portrait(g,a,.58,3.65,22.358);break
      case 'close':this.portrait(r,g,.361,3.89,24.163);break
+     case 'orchardWide':case 'orchard':case 'orchardBite':{
+       // The player can approach the moving girl from any direction.
+       const center=midpoint(a,g,shot==='orchardWide'?.45:.668)
+       const start=axis(g,a),reach=shot==='orchardWide'?6.7:shot==='orchard'?4.31:3.54
+       const focus={...midpoint(a,g,.56),y:center.y+1.31}
+       const clearance=(yaw,r)=>{
+         const ux=Math.sin(yaw),uz=Math.cos(yaw)
+         const ray={x:focus.x+ux*r,y:focus.y+.13,z:focus.z+uz*r}
+         const free=story.ride.space.camera(focus,ray)
+         const {x,z}=front.fire
+         const t=clamp((x-focus.x)*ux+(z-focus.z)*uz,0,r)
+         const fire=Math.hypot(focus.x+ux*t-x,focus.z+uz*t-z)
+         return Math.min(free,fire<1.07?Math.max(.24,(t-.851)/r):1)
+       }
+       // Choose a side against the widest shot. Keep the eyeline consistent
+       // across cuts, even when the player stopped beside a tent or a fire.
+       let yaw=start-.15
+       if(clearance(yaw+Math.PI,6.7)>clearance(yaw,6.7)+.036)yaw+=Math.PI
+       const extent=Math.max(.47,clearance(yaw,reach))
+       const angle=shot==='orchardWide'?32:shot==='orchard'?24.1:21.5
+       this.place(center,yaw,reach*extent,1.47,shot==='orchardWide'?1.02:1.286,angle/extent,0,0,shot==='orchardBite'?-.165:.109)
+       break
+     }
      case 'hello':this.place(midpoint(a,g),-.137,4.871,1.283,1.277,24.34,.17,0,.131);break
      case 'fruit':this.place(midpoint(a,g),-.399,3.72,1.27,1.362,20.88,.32,.046,-.129);break
      case 'looking':this.pair(g,r,1.24,6.5,1,26,.65,1.45);break
@@ -98,7 +121,7 @@ export class Cinema{
      case 'willowGate':this.place(v,3.42,6.439,1.323,1.245,24.71,.014,.15,-.171);break
      case 'run':this.portrait(g,a,.698,3.924,25.693);break
      case 'mother':this.place(a,.221,6.731,1.135,1.04,25.87,-.894,.362,.112);break
-     case 'greeting':this.place(a,.19,4.736,1.45,1.426,18.661,-.929,.648,-.113);break
+     case 'greeting':this.place(a,-.102,4.736,1.483,1.426,18.952,-.929,.648,-.076);break
      case 'motherWide':this.place(a,.59,8.113,1.27,1.012,27.53,-.362,.413,.074);break
      case 'overlook':this.place(midpoint(w,n),-1.154,9.428,1.74,1.531,27.023,0,.19,.087);break
      case 'goodbye':this.portrait(n,w,-.311,5.633,28.86);break

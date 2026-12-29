@@ -215,6 +215,18 @@ class Game{
      }
      this.ui.hud(dt)
    }
+   // While standing still the sun and distant cast can share a shadow
+   // map for more than one frame. Keep a fresh contact shadow during a ride.
+   const slow=this.quality<2&&this.started&&!story.movie&&!photo&&!force&&
+      Math.abs(p.speed)<.17&&Math.abs(p.turnSpeed)<.062&&!p.jump&&!story.work&&!story.pull
+   const shadows=renderer.shadowMap
+   shadows.autoUpdate=!slow
+   this.shadowWait=(this.shadowWait||0)-dt
+   if(!slow||this.shadowWait<=0||!climate.lamp.shadow.map){
+     shadows.needsUpdate=true
+     const interval=this.quality===0?1/14:1/21
+     this.shadowWait=slow?Math.max(0,this.shadowWait+interval):0
+   }
    climate.reflection.draw(renderer,camera,climate)
    renderer.render(this.scene,camera)
  }

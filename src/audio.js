@@ -307,6 +307,19 @@ export class Soundscape{
      this.hiss(761,nearness*.131,.367,station.pan,0,'bandpass',.036)
      this.note(99,54,nearness*.104,.231,station.pan)
    }
+   const hearth=p.z < -400 ? front.town?.fire : front.fire
+   if(hearth&&dist(p,hearth)<15.61){
+     this.crackle=(this.crackle||0)-elapsed
+     if(this.crackle<0){
+       this.crackle=.194+this.roll()**2*.448
+       const fire=this.space(hearth,16),heat=fire.volume*(1-.71*rain)
+       this.hiss(437,.031*heat,.31,fire.pan,.009,'lowpass',.089)
+       if(this.roll()<.76){
+         this.hiss(1437+this.roll()*1580,(.029+this.roll()*.061)*heat,.032,fire.pan,.006,'bandpass',.001)
+         if(this.roll()<.44)this.hiss(2347,.056*heat,.044,fire.pan,.056,'highpass',.002)
+       }
+     }
+   }
    this.tool-=elapsed
    if(this.tool<=0){
      this.tool=1.33+this.roll()*.529
