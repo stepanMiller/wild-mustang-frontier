@@ -26,7 +26,18 @@ try{
       const meta={renderer:dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'',power:gl.getContextAttributes().powerPreference,buf:Array.from(mask.slice(0,16)),err:gl.getError(),lost:gl.isContextLost(),box:c.getBoundingClientRect().toJSON(),op:getComputedStyle(c).opacity}
       return {meta,img:c.toDataURL('image/jpeg',.92).split(',')[1]}
    },i)
-   await page.waitForTimeout(550)
+   // Cold media startup can exceed a single fixed sleep. Require the
+   // actual clocks of all three tracks to advance together before skipping.
+   if(i===1){
+      await page.waitForFunction(()=>{
+        const a=window.frontier.audio
+        if(!a.media)return a.ctx?.state==='running'&&a.ctx.currentTime>0
+        return ['voices','music','air'].every(k=>{
+           const el=a.media.ch[k]
+           return !el.paused&&el.currentTime>.075&&!el.error
+        })
+      },null,{timeout:9000})
+   }else await page.waitForTimeout(350)
    await writeFile(out+'/wk-'+i+'.jpg',Buffer.from(result.img,'base64'))
    await page.screenshot({path:out+'/wk-ui'+i+'.jpg',quality:90})
    const state=await page.evaluate(()=>{const a=window.frontier.audio;return a.media?Object.values(a.media.ch).map(c=>[c.paused,c.currentTime,c.error?.code]):a.ctx?.state})

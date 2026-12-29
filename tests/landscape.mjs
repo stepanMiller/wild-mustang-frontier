@@ -36,7 +36,12 @@ try{
  await page.goto(url+'?manual',{timeout:180000})
  await page.waitForFunction(()=>window.frontier?.ready||window.failure,null,{timeout:160000})
  if(await page.evaluate(()=>window.failure))throw Error(await page.evaluate(()=>window.failure))
- await page.evaluate(async()=>{const a=window.frontier;await a.start('roam',true);a.audio.pause(true);a.climate.rate=0})
+ await page.evaluate(async quality=>{
+   const a=window.frontier
+   if(quality)a.setting('quality',quality)
+   await a.start('roam',true)
+   a.audio.pause(true);a.climate.rate=0
+ },process.env.QUALITY)
  const rows=[]
  for(const key of SCENES?SCENES.split(' '):Object.keys(seats)){
    assert.ok(seats[key],key)
