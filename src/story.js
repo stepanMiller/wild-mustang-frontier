@@ -552,7 +552,18 @@ export class Story{
     }
     case 'cross':{
       const n=this.herd.filter(id=>m[id].x>-55).length
-      return task('Через переезд · '+n+' из '+this.herd.length,p.x>-48?'Подожди табун и позови отставших':'Перейди рельсы и веди всех вперёд',at(-38.46,1.545,3.484),p.x>-48?'Позвать':'','call',p.x>-48)
+      const title='Через переезд · '+n+' из '+this.herd.length
+      // The fixed bearing to town can lead straight into the signal bell,
+      // especially on a low approach from the pens. Show a clear lane to
+      // players steering by hand. Guided travel has its own collision path.
+      const dx=railBell.x-p.x,dz=p.z-railBell.z
+      if(!this.guided&&dx> -1.87&&dx<18.2&&Math.abs(dz)<1.94){
+        const upper=dz>0&&dx<8.71
+        const edge=railBell.z+(upper?2.008:-2.008)
+        const around=dx>1.22&&Math.abs(dz)<.937
+        return task(title,'Обойди колокол и веди табун за собой',at(railBell.x+(around?-1.61:4.4),edge,1.21))
+      }
+      return task(title,p.x>-48?'Подожди табун и позови отставших':'Перейди рельсы и веди всех вперёд',at(-38.46,1.545,3.484),p.x>-48?'Позвать':'','call',p.x>-48)
     }
     case 'journey':{
       const town=f.route==='town',g=this.route[this.loop]||home
