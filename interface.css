@@ -142,6 +142,9 @@ h1 strong{font-size:16.63cqw;color:#edbf71;margin:.12em 0 .15em;letter-spacing:.
 #page input[type=checkbox]{width:1.229em;height:1.229em}
 #page .history,#page .bio{display:block;padding:.6em .78em;border-bottom:1px solid #ffddaa47}
 #page .history{font:490 1em/1.18 var(--body);width:100%;text-align:left;margin-bottom:.3em}
+#page .history i{float:right;color:var(--gold);margin:0 0 .4em .7em}
+#page .history[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(to right,#99582866 var(--heard,0%),#22150848 var(--heard,0%))}
+#voiceStatus:not(:empty){position:sticky;top:0;display:block;background:#332318;font-size:.97em;color:var(--gold);padding:.65em}
 #page .bio b,#page .history b{color:var(--gold);display:block;margin-bottom:.23em}
 #page .entry{display:flex;gap:.58em;align-items:center;margin:.46em 0;padding:.46em .67em;background:#2115066b}
 .entry>span{color:var(--gold)}
