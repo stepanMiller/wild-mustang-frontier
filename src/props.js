@@ -174,7 +174,7 @@ export function telegraph(group,surf,space){
  const b=new Kit(),tone=0x7c5435
  const r=rng(191)
  let last=null
- for(let z=-280;z<=280;z+=20){
+ for(let z=-280;z<=100;z+=20){
    const x=-59.3,y=height(x,z)
    for(const side of [-1,1]){
      const u=x+side*.791
@@ -205,6 +205,7 @@ export function telegraph(group,surf,space){
 }
 export function locomotive(scene,surf,space){
  const b=new Kit(),x=-59.32,z=-21
+ const wheels=[],pistons=[]
  b.box(0,1.051,0,3.175,.443,10.6,0x773a25,METAL)
  b.rod([0,2.222,-2.08],[0,2.222,4.78],1.144,1.118,0x363736,METAL,24)
  for(let i=0;i<6;i++)b.rod([0,2.222,i*1.211-1.38],[0,2.222,i*1.211-1.279],1.178,1.178,0x66503d,METAL,20,false)
@@ -223,19 +224,29 @@ export function locomotive(scene,surf,space){
   for(let i=0;i<6;i++){
    const z=-4.18+i*1.713
    const p=s*1.29,y=1.015
-   b.rod([p,y,z],[p+.188*s,y,z],.831,.821,0x262323,METAL,16)
-   b.rod([p+.187*s,y,z],[p+.211*s,y,z],.703,.703,0x87432f,METAL,16)
-   for(let j=0;j<6;j++)b.box(p+.239*s,y,z,.062,.056,1.286,0x4d2e23,METAL,0,0,j*.5236)
-   b.rod([p+.21*s,y,z],[p+.358*s,y,z],.162,.155,brass,METAL)
+   const k=new Kit()
+     k.rod([0,0,0],[.188*s,0,0],.831,.821,0x262323,METAL,20)
+     k.rod([.187*s,0,0],[.211*s,0,0],.703,.703,0x872823,METAL,20)
+     for(let j=0;j<7;j++)k.box(.239*s,0,0,.062,.069,1.329,0x4d2e23,METAL,0,0,j*Math.PI/7)
+     k.rod([.21*s,0,0],[.358*s,0,0],.171,.157,brass,METAL)
+     k.rod([.231*s,-.416,0],[.279*s,-.416,0],.119,.12,black,METAL)
+     const item=k.finish(surf,null,false);item.position.set(p,y,z)
+     wheels.push(item)
   }
-  b.box(s*1.615,.863,-.623,.15,.202,7.932,0x958a78,METAL)
-  b.beam([s*1.635,.916,.4],[s*1.666,1.25,3.32],.126,.126,brass,METAL)
+  const rod=new Kit()
+    rod.box(s*1.615,0,0,.15,.148,8.72,0xbbae94,METAL)
+    rod.beam([s*1.635,.016,.4],[s*1.666,.39,3.32],.126,.126,brass,METAL)
+    const piston=rod.finish(surf,null,false);pistons.push(piston)
+    b.box(s*1.32,1.762,1.495,.51,.117,7.009,black,METAL)
+    b.rod([s*.921,2.98,-2.02],[s*.921,2.98,4.24],.044,.044,brass,METAL)
+    b.box(s*1.578,2.412,-3.486,.142,.175,3.21,brass,METAL)
  }
  for(let i=-6;i<=6;i++)b.beam([i*.251,1.122,5.228],[i*.212,.306,6.397-Math.abs(i)*.129],.135,.115,rust,METAL)
  b.box(0,.342,6.05,2.954,.164,.191,rust,METAL)
  const obj=b.finish(surf,scene)
  obj.position.set(x,0,z)
- space.rect(x,z,3.5,12.1,-.04,4.7)
+ obj.add(...wheels,...pistons)
+   obj.userData={wheels,pistons}
  return obj
 }
 export function pointers(scene,surf,press,space,x,z,labels){

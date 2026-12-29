@@ -34,10 +34,10 @@ export class Surfaces{
   m.customProgramCacheKey=()=>ground?'grassland':'frontage'
   m.onBeforeCompile=s=>{
     s.uniforms.wetness=this.uniforms.wetness
-    const props=ground?'attribute vec4 blend; varying vec4 vMix;':'attribute float plank; varying float vIndex;'
+    const props=ground?'attribute vec4 blend; varying vec4 vMix; varying vec3 prairie;':'attribute float plank; varying float vIndex;'
     s.vertexShader=insert(s.vertexShader,'#include <common>',props)
-    s.vertexShader=insert(s.vertexShader,'#include <begin_vertex>',ground?'vMix=blend;':'vIndex=plank;')
-    s.fragmentShader=insert(s.fragmentShader,'#include <common>',fn+(ground?'varying vec4 vMix;':'varying float vIndex;'))
+    s.vertexShader=insert(s.vertexShader,'#include <begin_vertex>',ground?'vMix=blend; prairie=position;':'vIndex=plank;')
+    s.fragmentShader=insert(s.fragmentShader,'#include <common>',fn+(ground?'varying vec4 vMix; varying vec3 prairie;':'varying float vIndex;'))
     if(ground){
       s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
        vec2 baseUV=vMapUv;
@@ -51,7 +51,14 @@ export class Surfaces{
        vec3 soil=tile(map,3.,baseUV*1.15);
        float dots=dot(soil,vec3(.23,.65,.12));
        float edge=smoothstep(.08,.91,track+.66*(dots-.18)+.42*(grass.g-.38));
-       vec2 worldXZ=vMapUv/.195;
+       vec2 worldXZ=prairie.xz;
+       float ballast=(1.-smoothstep(1.12,2.56,abs(worldXZ.x+59.32)))*step(-283.,worldXZ.y)*step(worldXZ.y,137.);
+       float yard=(1.-smoothstep(36.,42.,abs(worldXZ.x+149.)))*(1.-smoothstep(26.,34.,abs(worldXZ.y+114.)));
+       float streak=smoothstep(.65,.9,sin(worldXZ.x*.776+.55*sin(worldXZ.y*.76))+rock.g-.43);
+       float db=length(worldXZ-vec2(-147.,-118.));
+       float arc=1.-smoothstep(.07,.47,abs(fract((db+.15*sin(worldXZ.x*.878))*.23)-.5));
+       float parade=yard*(.41+.27*arc+.12*streak);
+       edge=max(edge,parade);
        float rut=abs(fract((worldXZ.x+.13*sin(worldXZ.y*.34)+.07*sin(worldXZ.y*1.53))*.19)-.5);
        float twin=1.-smoothstep(.01,.055,abs(rut-.177));
        float wheel=twin*(1.-smoothstep(3.,7.,abs(worldXZ.x)))*(1.-smoothstep(39.,58.,abs(worldXZ.y)));
@@ -59,6 +66,14 @@ export class Surfaces{
        vec3 turf=mix(grass*vec3(.68,.68,.47),humus*vec3(.92,.97,.79),forest);
        vec3 stone=mix(rock*vec3(.95,.94,.87),soil*vec3(1.38,1.16,1.16),ochre);
        vec3 earth=mix(mix(turf,stone,shale),soil*vec3(1.64,1.91,2.21),edge);
+       float crag=shale*ochre;
+       float h=prairie.y+.619*sin(prairie.x*.136+prairie.z*.149)+.124*sin(prairie.x*.371)+.12*rock.g;
+       float seam=1.-smoothstep(.011,.134,abs(fract(h*.211)-.37));
+       float grain=.93+.064*sin(h*2.37)+.042*sin(h*6.37)+.079*sin(h*.665)-.094*seam;
+       vec3 sediment=mix(vec3(.194,.062,.029),vec3(.469,.204,.107),smoothstep(.32,.91,grain*.73));
+       float fracture=smoothstep(.524,.98,sin(prairie.z*.897+prairie.x*1.913)+sin(prairie.z*.174+prairie.x*.466)*.69);
+       earth=mix(earth,sediment*grain*(.833+.22*fracture)*(.662+.917*rock.g),crag*.876);
+       earth=mix(earth,rock*vec3(.726,.706,.681),ballast);
        vec3 nr=mix(tile(normalMap,0.,baseUV),tile(normalMap,3.,baseUV*1.15),max(edge,forest));
        nr=mix(nr,tile(normalMap,2.,baseUV*1.65),shale*(1.-edge));
        diffuseColor.rgb*=earth*(1.-wetness*.38);

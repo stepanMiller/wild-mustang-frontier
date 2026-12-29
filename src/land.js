@@ -4,7 +4,11 @@ import {clamp,noise,smooth,mix,makePath,pathDistance,sq} from './core.js'
 export const BORDER=1152
 export const WATER=-2.85
 export const YEAR=1887
-export const START={x:2.1,z:82,heading:-2.96}
+export const START={x:62,z:167,heading:1.008}
+export const FORT={x:-149,z:-114}
+export const CAMP={x:51,z:-114}
+export const PLATFORM={x:-59.32,z:-21}
+export const PASTURE={x:-79,z:30}
 export const river=z=>141+27*Math.sin(z*.011)+15*Math.sin(z*.026)+4*Math.sin(z*.057)
 export const riverWidth=z=>11+3.5*Math.cos(z*.02)+4.8*smooth(-1,1,noise(43,z*.017))+22*(1-smooth(15,130,Math.abs(z+322)))
 export const creek=x=>-220-100*Math.sin((x-160)*.004)+22*Math.sin(x*.024)+4*Math.sin(x*.08)
@@ -51,13 +55,22 @@ export const sites=[
  ['camp','Звёздный перевал',-415,-639,'Седловина между двух вершин. Ночью здесь видно полосу Млечного Пути.'],
  ['twin','Две сестры',736,-508,'Ручей разделяет два каменных утёса. К северу начинается горная гряда.'],
  ['spring','Дальняя излучина',river(696)-27,696,'В этой излучине на рассвете играют золотые блики.'],
+ ['fort','Форт Рыжий Камень',-145,-117,'Дважды в день солдаты выводят лошадей на плац. Сюда ведёт широкая дорога через железнодорожный переезд.'],
+ ['campfire','Стоянка у ив',46,-110,'Здесь остановилась семья Норы. Её тётя Роза привезла в город починенные сёдла и упряжь.'],
+ ['depot','Станция Медного Брода',-49,.4,'Отсюда уходят поезда с почтой. У переезда стоит сигнальный колокол.'],
+ ['works','Укладка пути',-77,10,'За путями делают насыпь. Пока идёт работа, поезд пропускают по сигналу.'],
  ['prairie','Вольный луг',-362,728,'Мустанги любят здешнюю высокую траву. Если двигаться шагом, они подпускают ближе.']
 ].map(([id,title,x,z,story])=>({id,title,x,z,story}))
 export const site=Object.fromEntries(sites.map(s=>[s.id,s]))
 export const trails=[
+ makePath([[-132,7],[-125,-43],[-123,-70],[-120,-101],[-122,-114],[-145,-117]],2.65),
+ makePath([[-145,-117],[-122,-114],[-103,-114],[-77,-114],[-59.32,-114],[-21,-114],[19,-114],[46,-110],[68,-105],[85,-91]],2.79),
+ makePath([[-21,-114],[-23,-136]],2.4),
+ makePath([[-7,-86],[-21,-114]],2.46),
+ makePath([[-64,0],[-77,10],[-110,20]],2.38),
  makePath([[0,45],[1,76],[12,111],[34,144],[61,166],[92,198],[120,209],[161,209],[212,218],[271,255],[353,291],[385,305],[478,355],[558,412],[642,504],[770,510],[1030,727]],2.55),
  makePath([[0,-40],[-7,-86],[-23,-136],[-41,-166],[-67,-208],[-64,-266],[-88,-357],[-81,-475],[-179,-479],[-235,-553],[-334,-581],[-415,-639],[-542,-784],[-728,-800]],2.3),
- makePath([[-64,0],[0,0],[80,0],[201,0],[255,-19],[337,-1],[404,67],[454,91],[560,133],[648,126],[763,16],[1007,-4]],2.85),
+ makePath([[-64,0],[-49,0],[0,0],[80,0],[201,0],[255,-19],[337,-1],[404,67],[454,91],[560,133],[648,126],[763,16],[1007,-4]],2.85),
  makePath([[-65,0],[-110,20],[-137,84],[-190,155],[-222,173],[-283,180],[-350,257],[-416,364],[-556,411],[-694,420],[-835,503]],2.5),
  makePath([[-206,166],[-171,93],[-132,7],[-182,-75],[-259,-124],[-348,-163],[-395,-197],[-437,-282],[-391,-372],[-239,-421],[-81,-475]],1.9),
  makePath([[255,-19],[267,-76],[314,-125],[310,-215],[342,-247],[355,-328],[315,-379],[226,-431],[202,-515],[100,-560],[-81,-475]],2.05),
@@ -79,6 +92,7 @@ for(const trail of trails){
 }
 export function dirt(x,z){
  let value=Math.min(Math.max(Math.abs(z)-46,Math.abs(x)-8.9),Math.max(Math.abs(x)-56,Math.abs(z)-5.2))
+ if(Math.abs(z)<144)value=Math.min(value,Math.abs(x-PLATFORM.x)-1.663)
  const lines=cells.get(Math.floor(x/48)+4096*Math.floor(z/48))
  if(lines)for(let i=0;i<lines.length;i++)value=Math.min(value,pathDistance(x,z,lines[i])-lines[i].width)
  return value
@@ -86,6 +100,11 @@ export function dirt(x,z){
 export const townArea=(x,z,pad=0)=>x>-64-pad&&x<43+pad&&Math.abs(z)<57+pad
 export function reserved(x,z,pad=0){
  if(townArea(x,z,pad))return true
+ if(Math.abs(x-FORT.x)<46+pad&&Math.abs(z-FORT.z)<39+pad)return true
+ if(Math.abs(x-CAMP.x)<17+pad&&Math.abs(z-CAMP.z)<16+pad)return true
+ if(Math.abs(x-PLATFORM.x)<5.4+pad&&Math.abs(z)<299)return true
+ if(Math.abs(x-PASTURE.x)<14+pad&&Math.abs(z-PASTURE.z)<18+pad)return true
+ if(Math.abs(x+27)<96+pad&&Math.abs(z+114)<6+pad)return true
  return (Math.abs(x+227)<50+pad&&Math.abs(z-158)<30+pad)||
    (Math.abs(x-355)<15+pad&&Math.abs(z+341)<15+pad)||
    (Math.abs(x-402)<26+pad&&Math.abs(z-305)<24+pad)||
@@ -106,8 +125,12 @@ function baseHeight(x,z){
    for(let i=0;i<columnFields.length;i++){
      const f=columnFields[i],dx=Math.abs(x-f[0]),dz=Math.abs(z-f[1])
      if(dx>f[2]*1.65||dz>f[3]*1.65)continue
-     const s=Math.pow((dx/f[2])**3+(dz/f[3])**3,1/3)+noise(x*.058,z*.058)*.08+noise(x*.14,z*.14)*.02
-     rising=Math.max(rising,f[4]*(.24*(1-smooth(.48,1.52,s))+.70*(1-smooth(.42,.78,s))+.06*(1-smooth(.26,.54,s))))
+     const rock=noise(x*.058,z*.058),tooth=noise(x*.178,z*.178)
+     const s=Math.pow((dx/f[2])**3.38+(dz/f[3])**3.38,1/3.38)+rock*.107+tooth*.041
+     // Sandstone breaks on shelves. The lip is harder than the talus below.
+     const cap=(1-smooth(.22,.53,s))*(.121+rock*.051+tooth*.029)
+     const strata=.187*(1-smooth(.486,1.46,s))+.209*(1-smooth(.712,.975,s))+.157*(1-smooth(.625,.692,s))+.34*(1-smooth(.435,.589,s))
+     rising=Math.max(rising,f[4]*(cap+strata))
    }
  }
  h+=rising+west*6*smooth(100,580,-x)
@@ -116,7 +139,7 @@ function baseHeight(x,z){
  h+=rim*(39+foothills*98+47*noise(90+x*.002,z*.002))
  return h
 }
-const farms=[[-227,158,52,32],[355,-341,17,17],[402,305,30,28]]
+const farms=[[FORT.x,FORT.z,46,39],[CAMP.x,CAMP.z,17,14],[-227,158,52,32],[355,-341,17,17],[402,305,30,28]]
 for(const p of farms)p[4]=baseHeight(p[0],p[1])
 export function height(x,z){
  if(Math.abs(x)<24&&Math.abs(z)<49)return 0
@@ -126,6 +149,15 @@ export function height(x,z){
  for(const [cx,cz,dx,dz,v] of farms){
    if(Math.abs(x-cx)<dx+40&&Math.abs(z-cz)<dz+40)h=mix(v,h,smooth(0,38,Math.max(Math.abs(x-cx)-dx,Math.abs(z-cz)-dz)))
  }
+ // Ballast forms a gentle grade. Keep the main street level at the crossing.
+ const rail=Math.abs(x-PLATFORM.x)
+ if(rail<23&&Math.abs(z)<332){
+   const level=z<0?.056*Math.max(0,-z-62):-.006*Math.max(0,z-60)
+   h=mix(level,h,Math.max(smooth(5,23,rail),smooth(292,332,Math.abs(z))))
+ }
+ if(x>=-95&&x<=-64&&z>5&&z<58)h*=smooth(0,9,Math.max(Math.abs(x+79)-10,Math.abs(z-30)-16))
+ const wash=Math.abs(x+1.4*Math.sin(z*.28)+6.1)
+ if(wash<12&&Math.abs(z+114)<44)h-=.817*(1-smooth(1.18,11,wash))*(1-smooth(21,44,Math.abs(z+114)))
  const bank=shore(x,z)
  if(bank<122){
    const ford=1-smooth(5,18,Math.abs(z-209))

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Rig,vec} from './rig.js'
 import {clamp,mix,fract,smooth,TAU,ease} from './core.js'
 import {saddle,bridle,stirrups,LineStraps} from './tack.js'
+import {dress} from './coat.js'
 import {ground,WATER} from './land.js'
 const V=()=>new T.Vector3()
 const Q=()=>new T.Quaternion()
@@ -82,9 +83,14 @@ function solveLeg(leg,target,weight,bodyQuat){
  start.updateMatrixWorld(true)
 }
 export class Mustang extends Rig{
- constructor(lib,surf=null){
+ constructor(lib,surf=null,role='amber'){
    super(lib,'silver')
    this.body=new T.Group();this.body.add(this.root)
+   this.body.updateMatrixWorld(true)
+   this.role=role
+   this.size=role==='amber'?.908:1
+   if(role==='amber'||role==='willow')this.expression=dress(this,role==='willow')
+   this.root.scale.setScalar(this.size)
    this.body.updateMatrixWorld(true)
    this.legs=footRows.map((row,i)=>buildLeg(this,row,i))
    this.seat=new T.Group();this.body.add(this.seat)
@@ -133,6 +139,7 @@ export class Mustang extends Rig{
    this.jumping=jump>0
    this.body.position.set(x,y+rise+.53*jumpHeight*jumpHeight,z)
    this.body.rotation.set(this.pitch,heading,this.roll-this.lean,'YXZ')
+   this.reset()
    this.pose('idle',fract(clock*.312))
    this.pose('walk',phase,walk)
    this.pose('canter',phase,trot)
@@ -149,6 +156,17 @@ export class Mustang extends Rig{
    bones.tail1.rotateY(.18*Math.sin(clock*1.98)+turnSpeed*.18)
    bones.tail3.rotateZ(.211*Math.sin(clock*2.923-phase*1.02)-this.lean)
    bones.tail4.rotateZ(.19*Math.sin(clock*3.176-.598))
+   const affection=state.bow||0,glance=state.look||0,ears=state.ears||0
+   const response=state.call||0
+   bones.neck_01.rotateX(.062+.385*affection-.127*response)
+   bones.neck_02.rotateX(.082+.474*affection-.096*response)
+   bones.neck1.rotateY(.45*glance)
+   bones.neck_04.rotateY(.28*glance)
+   bones.neck2.rotateX(-.32*affection-.042+.081*response)
+   bones.head.rotateY(.27*glance)
+   bones.head.rotateX(-.114*affection-.095*response)
+   bones.head.rotateZ(.068*glance+.024*Math.sin(clock*1.88)*(1-walk))
+   this.expression?.set(Math.sin(clock*4.55),smooth(1,11,speed),clock,ears)
    this.body.updateMatrixWorld(true)
    for(const leg of this.legs)this.adjust(leg,state,stride,phase,jumpBlend,rise)
    const base=bones.spine_04.matrixWorld
@@ -168,11 +186,11 @@ export class Mustang extends Rig{
    const swing=clamp((progress-duty)/(1-duty))
    const crest=planted?0:Math.sin(Math.PI*swing)**1.4
    const h=state.heading,cam=Math.cos(h),sin=Math.sin(h)
-   const cx=leg.sign*(leg.front?.216:.257)
-   const mid=leg.front?.531:-.612
+   const cx=leg.sign*(leg.front?.216:.257)*this.size
+   const mid=(leg.front?.531:-.612)*this.size
    const standby=leg.front?(leg.sign>0?.578:.494):(leg.sign>0?-.672:-.54)
    const step=planted?stride*(duty*.5-progress):mix(-.5,.5,smooth(0,1,swing))*duty*stride
-   const reach=mix(standby,mid+step,walk)
+   const reach=mix(standby*this.size,mid+step*this.size,walk)
    const footPosition=contact.setFromMatrixPosition(foot.matrixWorld)
    const fx=state.x+cam*cx+sin*reach,fz=state.z-sin*cx+cam*reach
    const blend=(1-jumpBlend)*(1-.79*crest)

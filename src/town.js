@@ -51,7 +51,7 @@ export class Settlement{
  street(){
    const {surf,space,press}=this,b=new Kit()
    const group=this.cluster(0,0,327),long=this.cluster(-59,-13,565)
-   telegraph(long,surf,space);locomotive(group,surf,space)
+   telegraph(long,surf,space);this.engine=locomotive(group,surf,space)
    waterTower(b,space,-53,11)
    const coach=surf.library.prop('coach',-4.42,0,-21.06,.021,2.664)
    group.add(coach);space.rect(-4.42,-21.06,2.44,5.31,0,3.46)

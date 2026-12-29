@@ -63,6 +63,7 @@ export function addGrass(b,ix,iz,quality){
    const x=(ix+r())*side,z=(iz+r())*side
    if((Math.abs(x)<23&&Math.abs(z)<43)||reserved(x,z,-6)&&!townArea(x,z))continue
    const bank=shore(x,z)
+   if(Math.abs(x+59.32)<3.068&&z>-282&&z<143)continue
    if(bank<.56||bridgeAt(x,z,2.62))continue
    const track=dirt(x,z)
    if(track<-.16+r()*.42)continue

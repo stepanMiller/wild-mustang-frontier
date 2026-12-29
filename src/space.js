@@ -33,6 +33,7 @@ export class Space{
   this.map=new Map()
   this.structures=[]
   this.ecology=null
+  this.dynamic=[]
   for(const a of buildings)this.house(a)
   for(const side of [-1,1])this.rect(bridge.x,side*(bridge.width-.03),bridge.span*2,.21,-4,1.33)
  }
@@ -45,6 +46,11 @@ export class Space{
    }
   this.structures.push(shape)
   return shape
+ }
+ moving(x,z,w,d,min,max){
+   const shape={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,min,max,mode:'all'}
+   this.dynamic.push(shape)
+   return shape
  }
  rect(x,z,w,d,min=-2,max=4,mode='all'){
   return this.register({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,min,max,mode})
@@ -81,6 +87,7 @@ export class Space{
   }
  }
  around(x,z,r,fn){
+  for(const s of this.dynamic)if(!s.off&&s.x0-r<x&&s.x1+r>x&&s.z0-r<z&&s.z1+r>z)fn(s)
   for(let i=Math.floor((x-r)/18);i<=Math.floor((x+r)/18);i++)
    for(let j=Math.floor((z-r)/18);j<=Math.floor((z+r)/18);j++){
      const list=this.map.get(i+j*4096)
