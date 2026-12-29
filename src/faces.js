@@ -254,7 +254,20 @@ export function storyPerson(lib,surf,id){
  if(civilian){
    makeHair(surf,r,id==='rose')
    skirt(r,id==='rose')
- }else uniform(surf,r,id!=='ned'&&id!=='deputy')
+ }else if(['ward','ned','deputy','watch','farrier'].includes(id))uniform(surf,r,id!=='ned'&&id!=='deputy')
+ else if(id==='worker'||id==='teamster'){
+    const k=new Kit(),wood=0x704124
+    if(id==='worker'){
+       k.box(0,-.044,.139,.055,.052,.559,wood)
+       k.box(0,-.046,.362,.228,.099,.131,0x3d3630,METAL)
+    }else{
+       k.box(.023,0,.021,.074,.069,1.471,wood)
+    }
+    k.finish(surf,r.bones.RightHand)
+    r.root.traverse(o=>{
+       if(o.isSkinnedMesh){o.material=o.material.clone();o.material.color.set(id==='worker'?0xd9bbb1:0x979cbf)}
+    })
+ }
  return r
 }
 export function perform(rig,clock,voice=0,mood='',look=0,nod=0){

@@ -67,15 +67,15 @@ function bindWorkClothes(lib,walker,key){
  return obj
 }
 const citizenData=[
- ['may','Мэй','Начальница почты','rancher','post','read',0xffdeb3,'Письмо на ранчо уже ждёт. Посмотри в журнале, куда его везти.'],
+ ['may','Мэй','Начальница почты','rancher','post','read',0xffdeb3,'Почту с ранчо приносят по утрам.'],
  ['clay','Клэй','Кузнец','rider','forge','hammer',0x9dacc4,'У моста доски гулкие. Каждое копыто слышно с другого берега.'],
  ['abby','Эбби','Хозяйка лавки','grower','store','work',0xffffff,'Если двигаться вдоль реки на юг, увидишь тихую отмель.'],
  ['finn','Финн','Гостиничный портье','porter','hotel','work',0xffffff,'У нас свободно наверху. С балкона видно весь Медный Брод.'],
  ['isaac','Айзек','Смотритель станции','foreman','depot','look',0xffffff,'Паровоз стоит у депо. Сосны за переправой видны из его кабины.'],
  ['ed','Эд','Землемер','rider','office','read',0xd3c3a3,'Красные столбы лучше всего видны с тропы к западу от ранчо.'],
  ['lucy','Люси','Репортёр','rancher','print','read',0xbabae1,'Поймай в объектив дикий табун. Для первой полосы этого вполне хватит!'],
- ['ann','Энн','Доктор','grower','doctor','work',0xecdcca,'В полдень отдыхайте с Серебром в тени старых деревьев.'],
- ['sam','Сэм','Шорник','foreman','saddles','work',0xd3e3dd,'Ослабь поводья на просторе. Серебро сам найдёт удобный шаг.'],
+ ['ann','Энн','Доктор','grower','doctor','work',0xecdcca,'В полдень лошади ищут тень под старыми деревьями.'],
+ ['sam','Сэм','Шорник','foreman','saddles','work',0xd3e3dd,'В нашу мастерскую заходят путники с обоих берегов.'],
  ['ben','Бен','Хозяин ранчо','hay','ranch','look',0xffffff,'От почты до ранчо путь немалый. За загонами живут дикие лошади.'],
  ['jo','Джо','Лесничая','rancher','cabin','look',0x89a48c,'Олени выходят к ручью в сумерках. Подходи к ним тихо.'],
  ['leo','Лео','Мельник','hay','mill','look',0xe0ceaf,'Ветер повернул к востоку. Там за холмом пасутся бизоны.']
@@ -170,7 +170,24 @@ export class Resident{
  }
  step(dt,clock,p,all){
    this.time+=dt;this.wait-=dt;this.gesture=Math.max(0,this.gesture-dt)
-   this.schedule(clock.hour)
+   const role=this.scenePart
+   if(role){
+     this.directed=true
+     this.x=role.x;this.z=role.z;this.y=role.y;this.heading=role.heading;this.speed=role.speed
+     const d=dist(this,p)
+     this.node.visible=!role.riding&&d<127;this.shadow.visible=!role.riding&&d<39
+     if(!this.node.visible)return
+     this.node.position.set(this.x,this.y,this.z);this.node.rotation.y=this.heading
+     this.shadow.position.set(this.x,this.y+.012,this.z)
+     this.action=role.task||''
+     if(this.tool)this.tool.visible=this.action==='hammer'
+     this.rig.animate(dt,role.speed,this.time+this.phase,this.action,0)
+     perform(this.rig,this.time+this.phase,role.mouth||0,role.mood||'',role.look||0,role.nod||0)
+     return
+   }
+   const reset=this.directed
+   this.directed=false
+   this.schedule(clock.hour,reset)
    const d=dist(this,p),near=d<75
    const active=d<132
    this.node.visible=active

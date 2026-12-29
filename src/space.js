@@ -110,6 +110,7 @@ export class Space{
     if(x<b.x0-radius||x>b.x1+radius||z<b.z0-radius||z>b.z1+radius)return
     if(b.a){
        const a=nearestPoint(b.a,b.b,x,z)
+       if(b.crest&&f+jump>mix(b.crest[0],b.crest[1],clamp((a.z-b.a.z)/(b.b.z-b.a.z)))+.01)return
        push(a.x,a.z,radius+b.thickness)
     }else if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1){
        const sel=Math.min(x-b.x0,b.x1-x,z-b.z0,b.z1-z)

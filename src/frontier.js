@@ -512,7 +512,8 @@ export class Frontier{
      b.rod(q,[x,q[1],z+w*.5+.017],r*.742,r*.744,0xca985b,WOOD,10)
      b.rod([x,p[1],z-w*.34],[x-.72,p[1]+.416,z-w*.29],.091,.046,0x65452c,BARK,7)
      b.rod([x,q[1],z+w*.37],[x+.827,q[1]+.328,z+w*.43],.129,.069,wood,BARK,6)
-     this.space.fence({x,z:z-w*.5},{x,z:z+w*.5},.168,Math.min(p[1],q[1])-1,Math.max(p[1],q[1])+r)
+     const shape=this.space.fence({x,z:z-w*.5},{x,z:z+w*.5},.168,Math.min(p[1],q[1])-1,Math.max(p[1],q[1])+r)
+     shape.crest=[p[1]+r,q[1]+r*.842]
    }
    b.finish(this.surf,this.hurdles)
  }

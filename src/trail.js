@@ -157,6 +157,6 @@ export class Guide{
      }else this.attempt=0
    }
    const urban=Math.abs(p.x)<58&&Math.abs(p.z)<62
-   return {heading:Math.atan2(this.goal.x-p.x,this.goal.z-p.z),power:clamp((facing+.18)*.98,.09,1)*Math.min(urban?.815:.97,v),fast:!urban&&v>.95&&facing>.94}
+   return {heading:Math.atan2(this.goal.x-p.x,this.goal.z-p.z),power:Math.max(.079,clamp((facing+.18)*.98,.09,1)*Math.min(urban?.815:.97,v)),fast:!urban&&v>.95&&facing>.94}
  }
 }

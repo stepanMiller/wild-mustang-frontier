@@ -43,7 +43,7 @@ export class Controls{
   canvas.addEventListener('wheel',e=>{
     if(this.active||app.photo){e.preventDefault();app.lens.zoom(Math.exp(e.deltaY*.001))}
   },{passive:false})
-  const hotkeys={KeyM:'map',KeyJ:'journal',KeyH:'help',KeyP:'photo',KeyF:'mount',Space:'jump',KeyC:'camera',KeyE:'action',KeyQ:'free',Escape:'back',KeyV:'sound',KeyG:'guide'}
+  const hotkeys={KeyM:'map',KeyJ:'journal',KeyH:'help',KeyP:'photo',KeyF:'call',Space:'jump',KeyC:'camera',KeyE:'action',KeyQ:'bow',KeyR:'repeat',KeyB:'fast',Escape:'back',KeyV:'sound',KeyG:'guide'}
   window.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
     if(e.code==='Enter'&&!e.repeat&&e.target===document.body){app.handle(app.started?'action':'play');return}

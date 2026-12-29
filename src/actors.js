@@ -1,9 +1,8 @@
 import * as T from 'three'
 import {Mustang} from './horse.js'
-import {Walker} from './rig.js'
 import {ease,clamp,mix,rng,TAU,sq} from './core.js'
 import {bridgeAt,ground,WATER,dirt,wet} from './land.js'
-import {floorAt,atHouse} from './space.js'
+import {floorAt} from './space.js'
 function puffTexture(){
  const c=document.createElement('canvas')
  c.width=c.height=128
@@ -84,22 +83,16 @@ export class Footprints{
 export class Hero{
  constructor(scene,surf){
   const library=surf.library
-  this.horse=new Mustang(library,surf);this.human=new Walker(library)
-  this.horse.seatRider(surf,this.human)
+  this.horse=new Mustang(library)
   this.scene=scene;scene.add(this.horse.body)
   this.shadow=surf.shadowSpot(scene,0,0,0,1.511,2.95,.86)
-  this.footShadow=surf.shadowSpot(scene,0,0,0,.91,1.14,.82)
   this.hoofShadows=Array.from({length:4},()=>surf.shadowSpot(scene,0,0,0,.354,.433,.694))
   this.effects=new Footprints(scene)
-  this.gesture=0
  }
  step(dt,ride,camera,weather,view,audio,preview=false){
-   const h=ride.horse,r=this.human,m=this.horse,p=ride.p
-   const rideNow=ride.riding&&!preview
-   m.body.visible=!view.hideHorse||!ride.mounted
-   m.setGear(ride.mode!=='free'&&!preview)
-   const hits=m.advance(dt,h,rideNow)
-   const still=ride.mode==='foot'&&h.speed<.11
+   const h=ride.horse,m=this.horse
+   m.body.visible=!view.hideHorse
+   const hits=m.advance(dt,h,false)
    this.shadow.position.set(h.x,h.y+.019,h.z)
    this.shadow.rotation.set(-Math.PI/2+m.pitch,h.heading,m.roll,'YXZ')
    this.shadow.visible=h.y>=WATER&&m.body.visible
@@ -117,22 +110,5 @@ export class Hero{
      audio?.hoof(e,kind)
    }
    this.effects.step(dt,camera,weather)
-   this.footShadow.visible=!ride.mounted&&!preview&&!view.hidePlayer
-   r.wrap.visible=(ride.mode!=='free'&&!preview&&!view.hidePlayer)
-   if(rideNow){
-     if(r.wrap.parent!==m.seat)m.seat.add(r.wrap)
-     r.wrap.position.set(0,0,0);r.wrap.rotation.set(0,0,0)
-     r.ride(h.speed,m.phase,m.pitch,h.turnSpeed*.417,h.jump?Math.sin(h.jump*Math.PI):0,weather.elapsed)
-     m.syncRider(r)
-   }else if(!ride.mounted){
-     if(r.wrap.parent!==this.scene)this.scene.add(r.wrap)
-     r.wrap.position.set(p.x,p.y,p.z);r.wrap.rotation.y=p.heading
-     r.root.position.set(0,0,0)
-     const indoor=atHouse(p.x,p.z)
-     const foot=r.animate(dt,p.speed,weather.elapsed,'',this.gesture?1-this.gesture/3.771:0)
-     this.gesture=Math.max(0,this.gesture-dt)
-     if(foot)audio?.step(p,!!indoor||bridgeAt(p.x,p.z))
-     this.footShadow.position.set(p.x,p.y+.021,p.z);this.footShadow.rotation.y=p.heading
-   }
  }
 }
