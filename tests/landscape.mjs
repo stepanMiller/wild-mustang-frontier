@@ -14,6 +14,9 @@ const seats={
  bank:[111,-309,2.14,2.27,.097,5.78,7.8],fog:[114,-320,2.11,2.31,.109,5.26,6.8,3],
  field:[502,147,-.58,1.83,.121,6.55,12.24],fort:[-147,-120,1.51,1.1,.098,6.97,10.47],
  camp:[46,-114,1.6,1.9,.063,5.38,16.84],pass:[-411,-635,2.28,-2.936,.098,8.93,8.379],
+ mirror:[142,213,1.177,1.572,.165,5.97,16.31],
+ stream:[139,3.274,1.2,.35,.143,6.17,16.53],
+ low:[119,-320,2.74,2.672,.198,6.12,17.54],
  night:[0,-6.6,-.93,-.44,.085,6.05,21.38],
 }
 const {server,url}=await serve(0,'src/game.js')
@@ -43,7 +46,7 @@ try{
       a.frame(.033,true);a.frame(.033,true)
       const warm=Math.round(performance.now()-before),info=renderer.info
       const jpg=renderer.domElement.toDataURL('image/jpeg',.936).split(',')[1]
-      const stats={warm,calls:info.render.calls,tri:info.render.triangles,textures:info.memory.textures,geometry:info.memory.geometries}
+      const stats={warm,calls:info.render.calls,tri:info.render.triangles,reflection:climate.reflection?.strength.value?climate.reflection.cost:0,reflectionTris:climate.reflection?.strength.value?climate.reflection.faces:0,textures:info.memory.textures,geometry:info.memory.geometries}
       if(n<0){
         const totals={}
         const probe=kind=>function(renderer,scene,eye,geo,mat){

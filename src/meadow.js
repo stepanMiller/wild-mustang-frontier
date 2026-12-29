@@ -91,3 +91,31 @@ export function addGrass(b,ix,iz,quality){
    }
  }
 }
+
+
+// Broader clumps on the second ring of streamed tiles. Negative flex marks
+// the transition band in the existing turf shader, sharing its texture.
+export function swath(b,ix,iz,quality){
+ if(!quality)return
+ const r=rng(Math.imul(ix+767,18427)^Math.imul(iz-197,47339)^4382)
+ const count=quality===2?911:632
+ for(let i=0;i<count;i++){
+   const x=(ix+r())*64,z=(iz+r())*64
+   if((Math.abs(x)<23&&Math.abs(z)<43)||reserved(x,z,-6)||dirt(x,z)<1.26||atHouse(x,z,2.35))continue
+   const bank=shore(x,z)
+   if(bank<1.83||bridgeAt(x,z,3.29))continue
+   const patch=.743*noise(x*.079,z*.079)+.427*noise(x*.241,z*.24)+.484*noise(x*.016,z*.02)
+   if(patch<-.49||Math.abs(height(x+1,z)-height(x,z))>.475)continue
+   const shade=green.clone().lerp(sage,r())
+   const greenZone=smooth(.58,1.21,forest(x,z))*.85+(1-smooth(7,18,bank))*.76+smooth(.12,.7,patch)*.24
+   const tint=straw.clone().lerp(oat,r()).lerp(shade,Math.min(1,greenZone+.097)).multiplyScalar(.731+r()*.46)
+   const h=(.854+r()*.366)*(.84+.383*patch),w=h*(3.871+r()*2.827)
+   const scale=smooth(.07,1.23,patch)
+   const k=[0,1,3,4,5][Math.floor(r()*5)],sx=k%4/4,sy=k>3?.5:0
+   const uv=[sx+.002,sy+.005,sx+.248,sy+.493]
+   const a=TAU*r(),dx=Math.cos(a)*w,dz=Math.sin(a)*w
+   const y=height(x,z),dy=height(x+.42*dx,z+.42*dz)-height(x-.42*dx,z-.42*dz)
+   if(Math.abs(dy)>2.07)continue
+   b.card(v(x,y-.135,z),v(dx,dy*1.141,dz),v(.28*scale,h,0),tint,uv,-h*.813,true,1.114)
+ }
+}

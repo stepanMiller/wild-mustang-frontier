@@ -13,10 +13,11 @@ export async function delivery(){
  const resources=new Set(packs.flatMap(pack=>Object.values(pack).flat().map(row=>row[0])))
  const list=['index.html','frontier.js','interface.css','brand.svg','touch.png','frontier.webmanifest',
    ...await get('fonts'),...await get('licenses'),...[...resources].sort()]
- const hash=createHash('sha256')
+ const template=await readFile('tools/worker.js','utf8')
+ const hash=createHash('sha256').update(template)
  for(const file of list)hash.update(await readFile('docs/'+file))
  const version=hash.digest('hex').slice(0,14)
- const worker=(await readFile('tools/worker.js','utf8')).replace('__KEY__',version).replace('__FILES__',JSON.stringify(list))
+ const worker=template.replace('__KEY__',version).replace('__FILES__',JSON.stringify(list))
  await writeFile('docs/sw.js',worker)
  await writeFile('docs/.nojekyll','')
  console.log('Offline cache',version,list.length,'files')

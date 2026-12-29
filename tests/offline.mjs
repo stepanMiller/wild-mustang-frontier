@@ -57,6 +57,25 @@ try{
    console.log('Cached',files)
    await ctx.setOffline(true)
    await first()
+   const prior=errors.length
+   const ranges=await page.evaluate(async()=>{
+     const id=(await caches.keys()).find(k=>k.startsWith('wmf-assets-'))
+     const file=(await (await caches.open(id)).keys()).find(r=>r.url.includes('/sound/isaacWait.'))
+     const source=new Uint8Array(await (await fetch(file.url)).arrayBuffer()),n=source.length
+     const results=[]
+     for(const [range,start,end] of [['0-1',0,2],['148-251',148,252],['-157',n-157,n],['1725-',1725,n],[n+'-',n,n]]){
+       const resp=await fetch(file.url,{headers:{Range:'bytes='+range}})
+       const data=new Uint8Array(await resp.arrayBuffer())
+       results.push(resp.status===(start===n?416:206)&&data.length===end-start&&data.every((v,i)=>v===source[start+i]))
+     }
+     return results
+   })
+   console.log('Offline audio range requests',ranges)
+   assert.ok(ranges.every(Boolean))
+   // Chromium reports our intentional out-of-bounds request in the console.
+   // Ignore that one 416 only after checking the actual bytes and status.
+   const expected=errors.findIndex((s,i)=>i>=prior&&s.includes('Failed to load resource')&&s.includes('416'))
+   if(expected>=0)errors.splice(expected,1)
    await go()
  }
  if(!remote&&!process.env.NO_FILE){

@@ -1,10 +1,10 @@
 {
   "audio/benCount.mp3": [
     [
-      "sound/benCount.d0c5b196dd.mp3",
+      "sound/benCount.9fd04c91da.mp3",
       0,
-      31100,
-      31100
+      22148,
+      22148
     ]
   ],
   "audio/benFoal.mp3": [
@@ -105,10 +105,10 @@
   ],
   "audio/clayCount.mp3": [
     [
-      "sound/clayCount.c8d34ad5ec.mp3",
+      "sound/clayCount.08b805e4b2.mp3",
       0,
-      32708,
-      32708
+      26324,
+      26324
     ]
   ],
   "audio/clayDeal.mp3": [
@@ -137,10 +137,10 @@
   ],
   "audio/clayRace.mp3": [
     [
-      "sound/clayRace.a99b81aaa0.mp3",
+      "sound/clayRace.6277c4bb2f.mp3",
       0,
-      38876,
-      38876
+      31508,
+      31508
     ]
   ],
   "audio/claySteps.mp3": [
@@ -265,10 +265,10 @@
   ],
   "audio/isaacWait.mp3": [
     [
-      "sound/isaacWait.afb1d4ad5c.mp3",
+      "sound/isaacWait.edc253cfbb.mp3",
       0,
-      39788,
-      39788
+      39428,
+      39428
     ]
   ],
   "audio/mayFirst.mp3": [

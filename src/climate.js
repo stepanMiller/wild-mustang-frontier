@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {TAU,clamp,mix,smooth,ease,rng,fract} from './core.js'
+import {Reflection} from './reflection.js'
 import {WATER,river,riverWidth,ground,creek,creekWidth,shore} from './land.js'
 
 const color=hex=>new T.Color(hex)
@@ -78,10 +79,25 @@ export class Climate{
    this.rainField=this.createRain(opts.quality>0?1560:720)
    scene.add(this.rainField)
    this.stamps=[]
+   this.wake=new T.Vector4(0,0,0,-1)
    this.ripples=Array.from({length:8},()=>new T.Vector4(0,0,-50,0))
+   this.reflection=new Reflection(this.quality)
    this.stream=this.createWater()
    scene.add(this.stream)
    this.step(0,new T.Vector3())
+ }
+ configure(q){
+   this.quality=q
+   this.reflection.configure(q)
+   const sh=this.lamp.shadow
+   const size=[1024,1536,2048][q],radius=q===2?42:32
+   if(sh.mapSize.width!==size){
+     sh.mapSize.setScalar(size)
+     sh.map?.dispose();sh.map=null
+     Object.assign(sh.camera,{left:-radius,right:radius,top:radius,bottom:-radius})
+     sh.camera.updateProjectionMatrix()
+     sh.needsUpdate=true
+   }
  }
  get label(){return weatherNames[this.active]}
  get clock(){const t=Math.floor(this.hour*60);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
@@ -106,6 +122,9 @@ export class Climate{
    this.wetness=ease(this.wetness,this.rain,this.rain>.4?.045:.011,dt)
  }
  step(dt,focus){
+   const depth=WATER-focus.y
+   if(depth>-.05)this.wake.set(focus.x,focus.z,focus.heading||0,Math.abs(focus.speed||0)+.03)
+   else this.wake.w=-1
    this.elapsed+=dt
    this.hour+=dt*this.rate/60
    if(this.hour>=24){this.hour-=24;this.day++}
@@ -183,7 +202,7 @@ export class Climate{
    }
    strip(-1552,1552,river,true);strip(136,1552,creek,false)
    const material=new T.ShaderMaterial({
-     uniforms:{...this.uniforms,events:{value:this.ripples},fogDensity:{value:0},fogColor:{value:new T.Color()}},
+     uniforms:{...this.uniforms,bankView:this.reflection.view,bankMap:this.reflection.texture,bankWeight:this.reflection.strength,wake:{value:this.wake},events:{value:this.ripples},fogDensity:{value:0},fogColor:{value:new T.Color()}},
      fog:true,side:T.DoubleSide,
      vertexShader:`attribute float depth;varying float shoreDistance;varying vec3 point;
      void main(){point=position;shoreDistance=depth;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
@@ -191,6 +210,10 @@ export class Climate{
        varying vec3 point;
        varying float shoreDistance;
        uniform vec4 events[8];
+       uniform vec4 wake;
+       uniform sampler2D bankMap;
+       uniform mat4 bankView;
+       uniform float bankWeight;
        uniform float fogDensity;
        uniform vec3 fogColor;
        uniform float wind;
@@ -216,20 +239,52 @@ export class Climate{
             slope+=normalize(v+vec2(.0001))*.35*amp;
             foam+=amp;
          }
+         if(wake.w>0.&&dist<46.){
+           vec2 dir=vec2(sin(wake.z),cos(wake.z));
+           vec2 local=p-wake.xy;
+           float x=abs(dot(local,vec2(dir.y,-dir.x)));
+           float z=-dot(local,dir);
+           float away=length(vec2(x,z*.57));
+           float wave=dist<24.?1.:.5;
+           float crest=sin(away*23.-now*4.22+n*3.);
+           float moving=smoothstep(.08,2.75,wake.w);
+           slope+=local*crest*.074*(1.-smoothstep(.24,1.75,away));
+           float track=abs(x-.363-.39*(z+.34));
+           float rim=1.-smoothstep(.03,.195+.089*max(0.,z),track);
+           float len=smoothstep(-.82,-.19,z)*(1.-smoothstep(.43,4.33,z));
+           float chop=len*rim*moving*wave;
+           slope+=dir*.183*chop*crest;
+           foam+=chop*(.08+.573*small*n)+.14*max(0.,crest)*(1.-smoothstep(.295,.594,away));
+         }
          slope*=(1.-smoothstep(15.,180.,dist)*.88)*(1.+wind*.34);
          vec3 normal=normalize(vec3(slope.x,1.,slope.y));
          vec3 refl=reflect(-view,normal);
          refl.y=abs(refl.y);
-         float f=.12+.83*pow(1.-max(0.,dot(normal,view)),3.25);
-         vec3 bed=mix(vec3(.21,.182,.102),vec3(.023,.111,.117),shoreDistance);
-         bed*=.84+.32*small+.34*n;
+         float f=.132+.747*pow(1.-clamp(dot(normal,view),0.,1.),3.26);
+         vec3 bed=mix(vec3(.172,.142,.073),vec3(.014,.078,.085),shoreDistance);
+         float ribbons=noise(p*vec2(3.45,4.63)+vec2(.17,-.33)*now);
+         bed*=.72+.25*small+.26*n+.36*ribbons;
+         vec3 reflected=vault(refl)*vec3(.523,.619,.682);
+         if(bankWeight>.001){
+           vec4 uvw=bankView*vec4(point,1.);
+           vec2 st=.5+.5*uvw.xy/max(.001,uvw.w);
+           st+=vec2(slope.x*.064,slope.y*.211)*(1.34-.73*smoothstep(4.,53.,dist));
+           vec2 border=min(st,1.-st);
+           float fade=smoothstep(.0,.026,min(border.x,border.y));
+           vec4 bank=texture2D(bankMap,clamp(st,.001,.999));
+           float weight=fade*bank.a*bankWeight*(1.-smoothstep(53.,133.,dist));
+           reflected=mix(reflected,bank.rgb*vec3(.76,.84,.85),weight);
+           f=mix(f,max(f,.36+.192*shoreDistance),weight);
+         }
          float glint=pow(max(.0,dot(refl,sunDir)),750.)*(1.-skyTime.y)*(1.-clouds);
-         vec3 c=mix(bed*(1.-skyTime.y*.93),vault(refl)*.84,f)+vec3(1.,.75,.42)*glint*1.8;
-         c+=foam*.36*(1.-skyTime.y*.86);
+         vec3 c=mix(bed*(1.-skyTime.y*.93),reflected,f)+vec3(1.,.75,.42)*glint*1.8;
+         vec3 penumbra=mix(vec3(.694,.653,.561),vec3(1.),smoothstep(.0,.22,shoreDistance));
+         c*=penumbra;
+         c+=foam*vec3(.46,.493,.481)*(1.-skyTime.y*.86);
+         c=mix(c,fogColor,1.-exp(-fogDensity*fogDensity*dist*dist));
          gl_FragColor=vec4(c,1.);
          #include <tonemapping_fragment>
          #include <colorspace_fragment>
-         gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,1.-exp(-fogDensity*fogDensity*dist*dist));
        }`
    })
    const surface=new T.Group()

@@ -133,11 +133,15 @@ export class Mustang extends Rig{
    this.pitch=mix(this.pitch,clamp(-Math.atan2(front-rear,1.3),-.398,.398),k)
    this.roll=mix(this.roll,clamp(Math.atan2(left-right,.72),-.219,.219),k)
    const water=Math.max(0,WATER-y)
-   const rise=Math.max(0,water-1.08)
+   const swim=smooth(.432,.967,water)
+   const rise=Math.max(0,water-1.036)
+   const buoyancy=swim*(.016+.027*Math.sin(clock*2.695)+.018*Math.sin(phase*TAU*2))
+   this.pitch=mix(this.pitch,-.046+.028*Math.sin(phase*TAU),swim)
+   this.roll=mix(this.roll,.027*Math.cos(phase*TAU),swim)
    const jumpBlend=smooth(0,.16,jump)*(1-smooth(.79,1,jump))
    const jumpHeight=jump>0?Math.sin(jump*Math.PI):0
    this.jumping=jump>0
-   this.body.position.set(x,y+rise+.53*jumpHeight*jumpHeight,z)
+   this.body.position.set(x,y+rise+buoyancy+.53*jumpHeight*jumpHeight,z)
    this.body.rotation.set(this.pitch,heading,this.roll-this.lean,'YXZ')
    this.reset()
    this.pose('idle',fract(clock*.312))
@@ -156,9 +160,9 @@ export class Mustang extends Rig{
    bones.tail1.rotateY(.18*Math.sin(clock*1.98)+turnSpeed*.18)
    bones.tail3.rotateZ(.211*Math.sin(clock*2.923-phase*1.02)-this.lean)
    bones.tail4.rotateZ(.19*Math.sin(clock*3.176-.598))
-   const affection=state.bow||0,glance=state.look||0,ears=state.ears||0
+   const affection=(state.bow||0)*(1-swim*.964),glance=state.look||0,ears=state.ears||0
    const response=state.call||0
-   bones.neck_01.rotateX(.062+.385*affection-.127*response)
+   bones.neck_01.rotateX(.062+.385*affection-.127*response-.162*swim)
    bones.neck_02.rotateX(.082+.474*affection-.096*response)
    bones.neck1.rotateY(.45*glance)
    bones.neck_04.rotateY(.28*glance)
@@ -168,7 +172,7 @@ export class Mustang extends Rig{
    bones.head.rotateZ(.068*glance+.024*Math.sin(clock*1.88)*(1-walk))
    this.expression?.set(Math.sin(clock*4.55),smooth(1,11,speed),clock,ears)
    this.body.updateMatrixWorld(true)
-   for(const leg of this.legs)this.adjust(leg,state,stride,phase,jumpBlend,rise)
+   for(const leg of this.legs)this.adjust(leg,state,stride,phase,jumpBlend,rise,swim)
    const base=bones.spine_04.matrixWorld
    temp.copy(this.body.matrixWorld).invert()
    this.localSeat.set(.0,.097,-.159).applyMatrix4(base).applyMatrix4(temp)
@@ -178,7 +182,7 @@ export class Mustang extends Rig{
    if(this.geared&&this.reins&&!ridden)this.reins.update(this.body,bones.head,this.seat,clock,!ridden)
    return this.events
  }
- adjust(leg,state,g,phase,jumpBlend,rise){
+ adjust(leg,state,g,phase,jumpBlend,rise,swim){
    const {walk,trot,gallop,duty,stride}=g
    const foot=leg.nodes.at(-1)
    const start=phaseBlend(phaseBlend(leg.walk,leg.trot,trot),leg.gallop,gallop)
@@ -195,7 +199,10 @@ export class Mustang extends Rig{
    const fx=state.x+cam*cx+sin*reach,fz=state.z-sin*cx+cam*reach
    const blend=(1-jumpBlend)*(1-.79*crest)
    const x=mix(footPosition.x,fx,blend),z=mix(footPosition.z,fz,blend)
-   const y=this.trailHeight(x,z)+leg.sole-.006+rise
+   const floor=this.trailHeight(x,z)
+   // As the body floats, fold the knees under the water instead of
+   // stretching the fetlocks down to an uneven riverbed.
+   const y=mix(floor,Math.max(floor,state.y+.09+.23*crest),swim)+leg.sole-.006+rise
    const wanted=crest*mix(mix(.144,.215,trot),.355,gallop)*walk
    const height=mix(y+wanted,Math.max(y,footPosition.y),clamp(crest*.71+jumpBlend))
    goal.set(x,height,z)

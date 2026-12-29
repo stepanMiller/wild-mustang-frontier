@@ -5,6 +5,24 @@ const files=__FILES__
 const base=self.registration.scope
 const entry=new URL('index.html',base).href
 const keys=new Set(files.map(k=>new URL(k,base).href))
+const fingerprint=/\.[a-f0-9]{10}\.(bin|mp3)$/
+
+// Browsers can probe the first two bytes, seek from an offset or ask for
+// just the end of a track. Never cache a 206 response as a complete file.
+async function mediaRange(response,header){
+ if(!header||response.status!==200)return response
+ const match=/^bytes=(\d*)-(\d*)$/i.exec(header.trim())
+ if(!match||(!match[1]&&!match[2]))return response
+ const bytes=await response.arrayBuffer(),size=bytes.byteLength
+ const from=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]))
+ const to=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1
+ if(!Number.isSafeInteger(from)||to<from||from>=size)return new Response(null,{status:416,
+   headers:{'Content-Range':'bytes */'+size}})
+ return new Response(bytes.slice(from,to+1),{status:206,headers:{
+   'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(to-from+1),
+   'Content-Range':'bytes '+from+'-'+to+'/'+size
+ }})
+}
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
     const store=await caches.open(version)
@@ -13,14 +31,16 @@ self.addEventListener('install',event=>{
       while(queue.length){
         const url=new URL(queue.shift(),base).href
         // Only content-addressed assets can safely survive a release change.
-        const immutable=/\.[a-f0-9]{10}\.(bin|mp3)$/.test(url)
+        const immutable=fingerprint.test(url)
         let response=await fetch(url,{cache:immutable?'force-cache':'no-cache'})
         if(!response.ok)response=await fetch(url,{cache:'reload'})
         if(!response.ok)throw Error('Incomplete install '+url)
         await store.put(url,response)
       }
     }
-    await Promise.all(Array.from({length:7},run))
+    const queueWorkers=await Promise.allSettled(Array.from({length:7},run))
+    const failed=queueWorkers.find(o=>o.status==='rejected')
+    if(failed){await caches.delete(version);throw failed.reason}
     await self.skipWaiting()
  })())
 })
@@ -45,9 +65,9 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
     const store=await caches.open(version)
     const cached=await store.match(key)
-    if(cached)return cached
+    if(cached)return key.endsWith('.mp3')?mediaRange(cached,r.headers.get('Range')):cached
     const response=await fetch(r)
-    if(response.ok)await store.put(key,response.clone())
+    if(response.status===200)await store.put(key,response.clone())
     return response
  })())
 })

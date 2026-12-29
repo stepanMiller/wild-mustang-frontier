@@ -47,6 +47,7 @@ class Game{
    this.quality=this.options.quality==='low'?0:this.options.quality==='high'?2:1
    this.scene=new T.Scene()
    this.camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.091,3995)
+   this.camera.layers.enable(1)
    this.ui=new Interface(this)
    this.lib=new Library()
    this.scale=1;this.average=0;this.budget=0;this.ema=.034;this.hold=0;this.ticks=0;this.fps=0
@@ -116,6 +117,13 @@ class Game{
    this.last=performance.now()
    if(!this.manual)requestAnimationFrame(this.draw)
    if(!__DEV__&&location.protocol!=='file:'&&'serviceWorker'in navigator){
+     const previous=navigator.serviceWorker.controller
+     if(previous)navigator.serviceWorker.addEventListener('controllerchange',()=>{
+        // Reload only an untouched title screen. A live ride must keep its
+        // exact position and unsaved conversation until the child leaves it.
+        if(!this.started&&!this.busy&&!this.dialog&&!this.lost)location.reload()
+        else this.ui.updateReady=true
+     },{once:true})
      navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>{
         navigator.serviceWorker.addEventListener('message',event=>{if(event.data?.ready)this.ui.offline()})
         navigator.serviceWorker.ready.then(r=>r.active?.postMessage('status')).catch(()=>{})
@@ -195,8 +203,8 @@ class Game{
    else if(story.movie&&!photo)view=this.cinema.frame(story,front)
    else view=this.lens.step(dt,ride,climate.elapsed,photo)
    climate.frame(camera,!!view.inside)
-   this.company.step(step,p,climate,story.parts)
    this.hero.step(step,ride,camera,climate,view,this.started?audio:null,!this.started)
+   this.company.step(step,p,climate,story.parts,this.hero.horse)
    this.wildlife.step(p,step,climate)
    if(this.started){
      const yaw=story.movie||story.visit?Math.atan2(-camera.matrixWorld.elements[8],-camera.matrixWorld.elements[10]):this.lens.yaw
@@ -207,6 +215,7 @@ class Game{
      }
      this.ui.hud(dt)
    }
+   climate.reflection.draw(renderer,camera,climate)
    renderer.render(this.scene,camera)
  }
  output(){
@@ -286,6 +295,7 @@ class Game{
    this.frame(.016)
  }
  cover(){
+   if(this.ui.updateReady){this.save();location.reload();return}
    this.save();this.started=false;this.phase='cover';this.photo=false
    this.close();this.audio.silence();this.audio.musicCue('quiet');this.audio.pause(true)
    this.climate.rate=0;this.climate.hour=8.44;this.climate.changeWeather(0,true)
@@ -401,7 +411,10 @@ class Game{
     if(keyName==='weather'&&this.story.free)this.climate.changeWeather(v)
     if(keyName==='quality'){
       this.quality=v==='high'?2:v==='low'?0:1
-      this.scale=1;this.eco.quality=this.quality;this.terrain.quality=this.quality
+      this.scale=1
+      this.eco.configure(this.quality)
+      this.terrain.quality=this.quality;this.terrain.schedule(this.ride.p,true)
+      this.climate.configure(this.quality)
       this.resize()
     }
     if(keyName==='captions')this.ui.captionSize()

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {storyPerson,perform} from './faces.js'
+import {offer} from './sharing.js'
 import {Rig} from './rig.js'
 import {Mustang} from './horse.js'
 import {height,ground,WATER,wet} from './land.js'
@@ -102,6 +103,11 @@ class Part{
       if(this.walker){
         this.walker.animate(flow,speed,clock,a.task||'',a.gesture||0)
         perform(this.walker,clock,a.mouth||0,a.mood||'',a.look||0,a.nod||0)
+        if(a.offer){
+          this.walker.bones.Chest.rotation.y-=a.offer*.332
+          this.walker.bones.Head.rotation.y+=a.offer*.376
+          this.walker.bones.Head.rotation.x+=a.offer*.214
+        }
       }else{
         const r=this.wild
         const s=Math.sin(h),c=Math.cos(h)
@@ -126,7 +132,7 @@ export class Company{
  constructor(scene,surf){
    this.scene=scene;this.surf=surf;this.parts=new Map();this.track=new Set()
  }
- step(dt,p,climate,all){
+ step(dt,p,climate,all,mustang){
    const active=this.track
    active.clear()
    for(const actor of all){
@@ -137,6 +143,11 @@ export class Company{
      part.state=actor
      active.add(id)
      part.step(dt,p,climate)
+     if(part.apple){
+       part.apple.position.set(0,-.065,.051)
+       part.apple.scale.setScalar(actor.pulp??1)
+       offer(part,mustang)
+     }
    }
    for(const [id,part] of this.parts)if(!active.has(id))part.show(false)
  }

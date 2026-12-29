@@ -698,10 +698,10 @@ export class Story{
         const w=this.work
         w.t+=dt;this.progress=clamp(w.t/w.duration)
         if(this.id!=='touch')face(p,w.target,dt,5.08)
-        const gap=this.id==='apple'?1.701:this.id==='bell'?1.45:this.id==='lull'?1.977:0
+        const gap=this.id==='apple'?1.455:this.id==='bell'?1.45:this.id==='lull'?1.977:0
         const d=dist(p,w.target)
-        if(gap&&d>gap+.02){
-          const u=Math.min(d-gap,dt*2.043)/d
+        if(gap&&d>.001&&(d>gap+.009||this.id==='apple'&&d<gap-.009)){
+          const u=clamp(d-gap,-dt*1.64,dt*2.043)/d
           const dest=this.ride.space.solve({x:mix(p.x,w.target.x,u),z:mix(p.z,w.target.z,u)},p.y,true)
           p.speed=dist(p,dest)/dt
           Object.assign(p,dest)
@@ -769,18 +769,26 @@ export class Story{
    for(const a of this.ensemble)if(a.active)stepActor(a,dt,this.ride.space,p,this.sound)
    if(!this.movie&&!this.work&&this.id!=='touch')giveRoom(this.ensemble,p,this.ride.space,dt)
    this.chat.pose(dt)
-   m.nora.apple=this.id==='apple'||this.id==='tell'&&this.flags.trust&&(this.chat.pos<2||this.chat.pos===2&&this.chat.ratio<.44)
-   if(m.nora.apple)m.nora.mood='reach'
+   const fruit=this.id==='tell'&&this.flags.trust&&this.chat.pos<3
+   const bite=fruit&&this.chat.pos===2?this.chat.time:0
+   m.nora.apple=this.id==='apple'||fruit&&bite<.419
+   m.nora.pulp=1-smooth(.08,.418,bite)
+   m.nora.offer=fruit?1-smooth(.43,1.28,bite):this.work&&this.id==='apple'?smooth(.31,1.5,this.work.t):0
+   m.nora.sniff=fruit&&this.chat.pos===0?.079+.019*Math.sin(this.age*3):
+      fruit&&this.chat.pos===1?.079*(1-smooth(.02,.576,this.chat.ratio)):0
+   if(m.nora.apple||m.nora.offer>0)m.nora.mood='reach'
+   else if(this.id==='tell'&&this.flags.trust&&this.chat.pos>=2)m.nora.posture=''
    if(this.residents){
      for(const c of this.residents.all)c.scenePart=m[c.id]?.active?m[c.id]:null
    }
    const warm=this.id==='touch'||this.id==='dawn'||this.id==='last'||this.id==='mother'
    const gazeAt=warm?m.willow:this.id==='rest'||this.id==='apple'||this.id==='tell'?m.nora:this.id==='lull'?m.mist:this.chat.actor
    const beKind=this.work&&this.id!=='bell'
-   const bow=this.pull?.409+(this.pull.power||0)*.218:beKind?this.id==='touch'?.178:.484:this.bow>0?.608:this.id==='tell'?this.flags.trust&&this.chat.pos<3?.427:.116:0
+   const taste=fruit&&bite>.4?.685-.344*smooth(.5,1.63,bite)+.047*Math.sin(13.5*bite):.624
+   const bow=fruit?taste:this.pull?.409+(this.pull.power||0)*.218:beKind?this.id==='touch'?.178:this.id==='apple'?.618:.484:this.bow>0?.608:this.id==='tell'?.116:0
    p.bow=ease(p.bow||0,bow,3.65,dt)
    p.call=ease(p.call||0,this.call>0?1:0,5.71,dt)
-   p.look=ease(p.look||0,warm?-.208:gazeAt&&gazeAt!==p&&dist(gazeAt,p)<15?gaze(p,gazeAt,.74):0,4.2,dt)
+   p.look=ease(p.look||0,m.nora.offer>.2?.316:warm?-.208:gazeAt&&gazeAt!==p&&dist(gazeAt,p)<15?gaze(p,gazeAt,.74):0,4.2,dt)
    p.ears=ease(p.ears||0,clamp(p.call+.61*(this.id==='lull'||this.id==='dash'||this.id==='rain')),6,dt)
  }
  live(dt){

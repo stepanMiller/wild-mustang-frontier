@@ -114,12 +114,12 @@ export class Surfaces{
       vec3 world=(modelMatrix*vec4(position,1.)).xyz;
       float phase=world.x*.38+world.z*.25;
       float sway=(sin(now*1.7+phase)*.6+sin(now*2.9-.7*phase)*.35+.46)*wind;
-      transformed.xz+=flex*sway*vec2(.185,.11);
+      transformed.xz+=abs(flex)*sway*vec2(.185,.11);
       edge=length(cameraPosition.xz-world.xz);
-    `+(grass?'transformed.y-=flex*smoothstep(26.,54.,edge)*.99;':''))
+    `+(grass?'if(flex<0.){transformed.y+=flex*(smoothstep(85.,141.,edge)+1.-smoothstep(16.,45.,edge));edge=-edge;}else transformed.y-=flex*smoothstep(26.,54.,edge)*.99;':''))
     s.fragmentShader=insert(s.fragmentShader,'#include <common>','varying float edge;')
     s.fragmentShader=insert(s.fragmentShader,'#include <map_fragment>',grass?
-      'diffuseColor.rgb*=vec3(1.19,1.28,1.22);diffuseColor.a*=1.-smoothstep(37.,61.,edge);':
+      'diffuseColor.rgb*=vec3(1.19,1.28,1.22);diffuseColor.a*=edge<0.?1.26*smoothstep(16.,37.,-edge)*(1.-smoothstep(88.,131.,-edge)):1.-smoothstep(37.,61.,edge);':
       'diffuseColor.rgb*=vec3(1.84,1.71,1.88);diffuseColor.a*=1.+smoothstep(16.,118.,edge)*.88;')
     s.fragmentShader=insert(s.fragmentShader,'#include <normal_fragment_begin>','normal=normalize(mix(normal,viewMatrix[1].xyz,.76));')
   }

@@ -1,4 +1,4 @@
-import {addGrass} from './meadow.js'
+import {addGrass,swath} from './meadow.js'
 import * as T from 'three'
 import {Kit,instance,discard,v,METAL,LEAF,FLAT} from './builder.js'
 import {BARK,WOOD} from './surface.js'
@@ -182,6 +182,14 @@ export class Ecology{
   this.wood=new Map();this.fields=new Map();this.material=buildFarAtlas()
   this.queue=[];this.last={x:1e9,z:1e9};this.near=[]
  }
+ configure(quality){
+   if(quality===this.quality)return
+   this.quality=quality
+   for(const tile of this.fields.values())discard(tile.group)
+   this.fields.clear()
+   for(const tile of this.wood.values())if(tile.level<2)tile.level=-1
+   this.last.x=1e9
+ }
  locate(ix,iz,level,grass){
    const key=ix+4096*iz,cache=grass?this.fields:this.wood
    const prev=cache.get(key)
@@ -200,6 +208,7 @@ export class Ecology{
          if(t.pine)pine(b,v(t.x,t.y,t.z),t.h,seed,level)
          else cottonwood(b,v(t.x,t.y,t.z),t.h,seed,level,t.seed)
        }
+       swath(b,ix,iz,this.quality)
        b.finish(this.surf,group,level===0)
      }
      if(level<2){
@@ -216,6 +225,7 @@ export class Ecology{
      }
      cache.set(key,{ix,iz,level,group,data})
    }
+   group.traverse(m=>{if(m.material===this.surf.grass)m.layers.set(1)})
    this.scene.add(group)
  }
  schedule(p,force=false){
@@ -236,7 +246,7 @@ export class Ecology{
        const level=grass?0:d<(this.quality===2?80:68)?0:d<(this.quality===0?96:137)?1:2
        const prev=cache.get(key)
        if(prev&&prev.level===level)continue
-       if(prev&&level>prev.level&&d<(level===2?151:88))continue
+       if(prev&&prev.level>=0&&level>prev.level&&d<(level===2?151:88))continue
        this.queue.push({ix,iz,d:grass?d:d*.81,grass,level})
      }
      for(const [key,t] of cache)if(!next.has(key)){discard(t.group);cache.delete(key)}
