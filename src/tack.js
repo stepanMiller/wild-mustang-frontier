@@ -59,6 +59,7 @@ export function bridle(surf,head){
  return b.finish(surf,head)
 }
 export function stirrups(surf,rider){
+ const fittings=[]
  for(const side of [-1,1]){
    const boot=rider.bones[side===1?'LeftFoot':'RightFoot']
    const b=new Kit()
@@ -68,8 +69,9 @@ export function stirrups(surf,rider){
      b.beam([k*.079,-.017,.067],[0,.071,.062],.023,.034,brass,METAL)
    }
    b.box(0,.097,.059,.079,.082,.047,pommel,FLAT)
-   b.finish(surf,boot)
+   fittings.push(b.finish(surf,boot))
  }
+ return fittings
 }
 export class LineStraps{
  constructor(parent){

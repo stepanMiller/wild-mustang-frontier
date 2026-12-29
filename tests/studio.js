@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Mustang} from '../src/horse.js'
 import {Walker} from '../src/rig.js'
 import {Space} from '../src/space.js'
+import {Company} from '../src/company.js'
 import {Frontier} from '../src/frontier.js'
 import {Settlement} from '../src/town.js'
 import {Library} from '../src/resources.js'
@@ -21,7 +22,7 @@ async function boot(){
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.09
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
  const lib=new Library()
- await lib.prepare();time('models')
+ await Promise.all([lib.prepare(),lib.wild(),lib.people()]);time('models')
  const p=new T.Vector3(START.x,ground(START.x,START.z),START.z)
  const climate=new Climate(scene,lib,{quality,hour:16.7});time('air')
  const surf=new Surfaces(lib,climate)
@@ -30,6 +31,7 @@ async function boot(){
  const space=new Space();space.ecology=eco;await document.fonts.ready
  const town=new Settlement(scene,surf,space);time('town')
  const frontier=new Frontier(town);time('fort')
+ const actors=new Company(scene,surf)
  let state={}
  const mustang=new Mustang(lib,surf),horse=mustang.body,rider=new Walker(lib);scene.add(horse);mustang.seatRider(surf,rider)
  const willow=new Mustang(lib,null,'willow')
@@ -41,11 +43,12 @@ async function boot(){
    terrain.update(p,climate);eco.update(p)
    renderer.render(scene,camera)
  }
- window.shot=async({x=p.x,z=p.z,hour=16.8,weather=0,yaw=2.5,course=0,d=5,up=1.54,fov=40,shift=0,aim=1,visible=true,n=3,ride=false,speed=0,phase=.2,jump=0,look=0,bow=0,clock=0,mother,front=0,story={}})=>{
+ window.shot=async({x=p.x,z=p.z,hour=16.8,weather=0,yaw=2.5,course=0,d=5,up=1.54,fov=40,shift=0,aim=1,visible=true,n=3,ride=false,speed=0,phase=.2,jump=0,look=0,bow=0,clock=0,mother,front=0,story={},cast=[]})=>{
    if(p.x!==x||p.z!==z){
      p.set(x,ground(x,z),z);terrain.warm(p);eco.warm(p)
    }
    state=story
+   actors.step(0,p,climate,cast.map(([id,dx,dz,h=0,mood='',pose={}])=>({id,active:true,x:x+dx,z:z+dz,y:ground(x+dx,z+dz),heading:h,mood,speed:0,clock,kind:'person',...pose})))
    horse.visible=shadow.visible=visible
    mustang.clock=clock
    willow.body.visible=mareShade.visible=!!mother

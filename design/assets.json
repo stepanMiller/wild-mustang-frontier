@@ -14,34 +14,6 @@
     ]
   },
   {
-    "name": "rider",
-    "source": "cowboy-character-rig",
-    "original": "db5032bfd6055555b22aa7fe9dbeb86da78fb2cdc365983b298d1be3997bdb53",
-    "triangles": 14900,
-    "bytes": 386328,
-    "animations": [
-      "walk",
-      "idle-subtle",
-      "jog",
-      "sprint",
-      "greeting"
-    ]
-  },
-  {
-    "name": "rancher",
-    "source": "cowgirl-character-rig",
-    "original": "91e39cc0b43ab2348dd783ab13016723c2d0a57fd6cdf2fb9f78932740f3b7cb",
-    "triangles": 11000,
-    "bytes": 375768,
-    "animations": [
-      "walk",
-      "idle-subtle",
-      "jog",
-      "sprint",
-      "greeting"
-    ]
-  },
-  {
     "name": "dun",
     "source": "mustang-horse-rig",
     "original": "833696155677bdd1dd7e60c925f51453069d4c1a2f7eba394a7dfd2bad50e6fb",
@@ -213,5 +185,33 @@
     "triangles": 8100,
     "bytes": 185800,
     "animations": []
+  },
+  {
+    "name": "rider",
+    "source": "cowboy-character-rig",
+    "original": "db5032bfd6055555b22aa7fe9dbeb86da78fb2cdc365983b298d1be3997bdb53",
+    "triangles": 19182,
+    "bytes": 658832,
+    "animations": [
+      "walk",
+      "idle-subtle",
+      "jog",
+      "sprint",
+      "greeting"
+    ]
+  },
+  {
+    "name": "rancher",
+    "source": "cowgirl-character-rig",
+    "original": "91e39cc0b43ab2348dd783ab13016723c2d0a57fd6cdf2fb9f78932740f3b7cb",
+    "triangles": 19352,
+    "bytes": 698488,
+    "animations": [
+      "walk",
+      "idle-subtle",
+      "jog",
+      "sprint",
+      "greeting"
+    ]
   }
 ]

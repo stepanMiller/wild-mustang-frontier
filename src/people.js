@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {expression,perform} from './faces.js'
 import {Walker} from './rig.js'
 import {buildings,floorAt,atHouse} from './space.js'
 import {byId,local,porch,ground,site} from './land.js'
@@ -104,6 +105,7 @@ export class Resident{
      const obj=bindWorkClothes(lib,rig,skin)
      if(tint!==0xffffff){obj.material=obj.material.clone();obj.material.color.set(tint)}
    }
+   expression(rig,id,skin,custom?rig.root.children.find(o=>o.isSkinnedMesh&&o.visible):null)
    this.rig=rig;this.node=rig.wrap
    this.node.name=name
    const a=byId[home];this.lot=a
@@ -210,6 +212,7 @@ export class Resident{
    this.timer+=dt
    if(this.timer>(near?.026:.103)||dt===0){
      this.rig.animate(this.timer,this.speed,this.time+this.phase,this.action,this.gesture>0?1-this.gesture/3.969:0)
+     perform(this.rig,this.time+this.phase,this.mouth||0,this.mood||'',this.look||0,this.nod||0)
      this.timer=0
    }
  }

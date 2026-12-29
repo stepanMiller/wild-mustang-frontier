@@ -106,7 +106,7 @@ export class Mustang extends Rig{
  }
  seatRider(surf,rider){
    this.seat.add(rider.wrap)
-   stirrups(surf,rider)
+   rider.fittings=stirrups(surf,rider)
  }
  syncRider(rider){
    rider.wrap.updateMatrixWorld(true)

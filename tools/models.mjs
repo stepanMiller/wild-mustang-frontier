@@ -17,8 +17,8 @@ await Promise.all([MeshoptEncoder.ready,MeshoptSimplifier.ready,MeshoptDecoder.r
 const hum=/^(walk|jog|sprint|greeting|idle-subtle)$/, pet=/^(idle|walk|run|canter|gallop|jump|lookaround|trot|eat|graze|call|fly|glide|soar|flight|takeoff|flap|land|drink|scratch|peck|idle2)$/i
 const list=[
  ['silver','grab',37500,1536,1024,pet],
- ['rider','cowboy-character-rig',14900,1024,512,hum],
- ['rancher','cowgirl-character-rig',11000,896,384,hum],
+ ['rider','cowboy-character-rig',19900,1792,768,hum],
+ ['rancher','cowgirl-character-rig',19900,2048,896,hum],
  ['dun','mustang-horse-rig',6100,640,0,pet],
  ['bay','bay-horse-rig',6000,640,0,pet],
  ['black','black-stallion-horse-rig',5700,640,0,pet],

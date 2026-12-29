@@ -51,70 +51,76 @@
   ],
   "assets/silver.glb": [
     [
-      "assets/trail-1.99fbacbf60.bin",
+      "assets/trail-1.2f1f987d02.bin",
       0,
-      694516,
-      694516
+      785351,
+      785351
     ],
     [
-      "assets/trail-2.20f8c0fcb4.bin",
+      "assets/trail-2.4c1f67b7cd.bin",
       0,
-      694516,
-      694516
-    ],
-    [
-      "assets/trail-3.5cf3e60290.bin",
-      0,
-      7580,
-      694516
+      611261,
+      785351
     ]
   ],
   "assets/rider.glb": [
     [
-      "assets/trail-3.5cf3e60290.bin",
-      7580,
-      393908,
-      694516
+      "assets/trail-2.4c1f67b7cd.bin",
+      611261,
+      785351,
+      785351
+    ],
+    [
+      "assets/trail-3.1470c5513b.bin",
+      0,
+      484742,
+      785350
     ]
   ],
   "assets/granite.glb": [
     [
-      "assets/trail-3.5cf3e60290.bin",
-      393908,
-      517112,
-      694516
+      "assets/trail-3.1470c5513b.bin",
+      484742,
+      607946,
+      785350
     ]
   ],
   "assets/outcrop.glb": [
     [
-      "assets/trail-3.5cf3e60290.bin",
-      517112,
-      694516,
-      694516
+      "assets/trail-3.1470c5513b.bin",
+      607946,
+      785350,
+      785350
     ]
   ],
   "assets/coach.glb": [
     [
-      "assets/town-1.e3d0502218.bin",
+      "assets/town-1.10e14c21a9.bin",
       0,
       360788,
-      789684
+      556202
     ]
   ],
   "assets/keg.glb": [
     [
-      "assets/town-1.e3d0502218.bin",
+      "assets/town-1.10e14c21a9.bin",
       360788,
       413916,
-      789684
+      556202
     ]
   ],
   "assets/rancher.glb": [
     [
-      "assets/town-1.e3d0502218.bin",
+      "assets/town-1.10e14c21a9.bin",
       413916,
-      789684,
-      789684
+      556202,
+      556202
+    ],
+    [
+      "assets/town-2.3543712d20.bin",
+      0,
+      556202,
+      556202
     ]
   ],
   "assets/porter.glb": [
