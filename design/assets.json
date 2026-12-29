@@ -181,5 +181,37 @@
     "triangles": 1100,
     "bytes": 50652,
     "animations": []
+  },
+  {
+    "name": "porter",
+    "source": "bartender-character",
+    "original": "c51af52ede3f92f7efdda770b989cf57cc73f63229835dd34cf8b9cdd8dbbf0c",
+    "triangles": 7400,
+    "bytes": 129368,
+    "animations": []
+  },
+  {
+    "name": "foreman",
+    "source": "western-cowboy-character",
+    "original": "f1b8dab3950af92e13553174554dc602ad0d02a9a904c8c3273aee85663e36a6",
+    "triangles": 8700,
+    "bytes": 173336,
+    "animations": []
+  },
+  {
+    "name": "grower",
+    "source": "female-farmer-character",
+    "original": "dbec8bada7613387b5afaadf2c1c06fbe213cb2989893f52e38a1e1747e7eee4",
+    "triangles": 8200,
+    "bytes": 158992,
+    "animations": []
+  },
+  {
+    "name": "hay",
+    "source": "farmer-in-overalls",
+    "original": "97bca9698297819c0c0fc8cd3fb6d7298e0d975ac85e8ee6e9a46e05398f288b",
+    "triangles": 8100,
+    "bytes": 185800,
+    "animations": []
   }
 ]

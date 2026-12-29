@@ -65,7 +65,7 @@ export const trails=[
  makePath([[-41,-166],[10,-210],[23,-261],[site.lake.x,-322],[-23,-396],[-81,-475]],1.7),
  makePath([[12,111],[-28,149],[-110,185],[-185,173],[-222,173]],2.1),
  makePath([[-222,173],[-179,258],[-186,345],[-261,502],[-271,647],[-362,728],[-490,847]],2),
- makePath([[-362,728],[-241,745],[-61,682],[site.spring.x,696],[70,588],[102,440],[87,319],[92,198]],1.7)
+ makePath([[-362,728],[-241,745],[-61,682],[site.spring.x,696],[70,588],[66,440],[87,319],[92,198]],1.7)
 ]
 const cells=new Map()
 for(const trail of trails){
@@ -136,9 +136,9 @@ export function height(x,z){
    h=mix(water,h,smooth(2,reach,bank))
  }
  const embank=Math.max(Math.abs(x-bridge.x)-bridge.span,Math.abs(z)-bridge.width)
- if(embank<14&&Math.abs(x-bridge.x)>bridge.span-9){
+ if(embank<42&&Math.abs(x-bridge.x)>bridge.span-9){
    const end=Math.abs(x-bridge.x)-bridge.span
-   h=mix(h,bridge.deck-.08,(1-smooth(.1,14,embank))*smooth(-9,-1,end))
+   h=mix(h,bridge.deck-.08,(1-smooth(.1,39,embank))*smooth(-9,-1,end))
  }
  return h
 }

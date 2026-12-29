@@ -36,6 +36,7 @@ if(audio){
    ['sky',['earth.webp','skies.webp','surface.webp','leaves.webp']],
    ['trail',['silver','rider','granite','outcrop']],
    ['town',['coach','keg','rancher']],
+   ['people',['porter','foreman','grower','hay']],
    ['plain',['dun','bay','black','bison','deer','eagle','sage']]
  ]){
    await make(group,items.map(n=>'assets/'+n+(n.includes('.')?'':'.glb')),manifest)

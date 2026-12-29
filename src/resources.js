@@ -83,6 +83,7 @@ export class Library{
  async prepare(){
    await Promise.all(['earth','surface','skies','leaves'].map(n=>this.texture(n)).concat(['silver','rider','rancher','granite','outcrop','coach'].map(n=>this.model(n))))
  }
+ async people(){await Promise.all(['porter','foreman','grower','hay'].map(n=>this.model(n)))}
  async wild(){await Promise.all(['bay','dun','black','bison','deer','eagle','sage'].map(n=>this.model(n)))}
  spawn(name){return clone(this.models[name].scene)}
  prop(name,x,y,z,yaw=0,scale=1){

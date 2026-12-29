@@ -117,6 +117,38 @@
       789684
     ]
   ],
+  "assets/porter.glb": [
+    [
+      "assets/people-1.f9f22d501c.bin",
+      0,
+      129368,
+      647496
+    ]
+  ],
+  "assets/foreman.glb": [
+    [
+      "assets/people-1.f9f22d501c.bin",
+      129368,
+      302704,
+      647496
+    ]
+  ],
+  "assets/grower.glb": [
+    [
+      "assets/people-1.f9f22d501c.bin",
+      302704,
+      461696,
+      647496
+    ]
+  ],
+  "assets/hay.glb": [
+    [
+      "assets/people-1.f9f22d501c.bin",
+      461696,
+      647496,
+      647496
+    ]
+  ],
   "assets/dun.glb": [
     [
       "assets/plain-1.03dd6df6ec.bin",

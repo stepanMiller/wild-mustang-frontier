@@ -16,6 +16,10 @@
 - [american-bison](https://mint.gg/free-3d-models/american-bison)
 - [mule-deer-buck](https://mint.gg/free-3d-models/mule-deer-buck)
 - [golden-eagle](https://mint.gg/free-3d-models/golden-eagle)
+- [bartender-character](https://mint.gg/free-3d-models/bartender-character)
+- [western-cowboy-character](https://mint.gg/free-3d-models/western-cowboy-character)
+- [female-farmer-character](https://mint.gg/free-3d-models/female-farmer-character)
+- [farmer-in-overalls](https://mint.gg/free-3d-models/farmer-in-overalls)
 - [western-stagecoach](https://mint.gg/free-3d-models/western-stagecoach)
 
 Обработка моделей включает сокращение числа полигонов, отбор мирных анимаций, фильтрацию треков, настройку шероховатости, сжатие карт, квантование координат и Meshopt. Данные о файлах находятся в [assets.json](assets.json).
@@ -51,6 +55,10 @@
 - [namaqualand_boulder_04](https://polyhaven.com/a/namaqualand_boulder_04) — Jenelle van Heerden
 - [barrel_03](https://polyhaven.com/a/barrel_03) — Serhii Khromov
 - [shrub_01](https://polyhaven.com/a/shrub_01) — Rico Cilliers
+
+## Типографика
+
+[Oswald](https://fontsource.org/fonts/oswald), [Rye](https://fontsource.org/fonts/rye) и [Alegreya](https://fontsource.org/fonts/alegreya) распространяются по лицензии SIL Open Font License. Локальные WOFF2 и тексты лицензий расположены в [fonts](../docs/fonts/).
 
 ## Программы
 

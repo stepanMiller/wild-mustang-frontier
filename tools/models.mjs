@@ -26,6 +26,10 @@ const list=[
  ['deer','mule-deer-buck-rig',5400,640,0,pet],
  ['eagle','golden-eagle-rig',3500,384,0,pet],
  ['coach','western-stagecoach',15200,1024,512],
+ ['porter','bartender-character',7400,768,384],
+ ['foreman','western-cowboy-character',8700,768,384],
+ ['grower','female-farmer-character',8200,768,384],
+ ['hay','farmer-in-overalls',8100,768,384],
  ['keg','../poly/barrel_03/barrel_03.gltf',1750,512,256],
  ['granite','../poly/boulder_01/boulder_01.gltf',640,512,384],
  ['outcrop','../poly/namaqualand_boulder_04/namaqualand_boulder_04.gltf',880,768,512],
@@ -86,3 +90,7 @@ for(const [name,source,budget,maxSize,normalSize,clips] of list){
  }catch(e){console.error(name,e.message);process.exitCode=1}
 }
 if(!only.length)await fs.writeFile('design/assets.json',JSON.stringify(results,null,2)+'\n')
+else {
+ const previous=JSON.parse(await fs.readFile('design/assets.json','utf8')).filter(a=>!only.includes(a.name))
+ await fs.writeFile('design/assets.json',JSON.stringify(previous.concat(results),null,2)+'\n')
+}
