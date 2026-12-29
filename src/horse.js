@@ -92,6 +92,7 @@ export class Mustang extends Rig{
    if(role==='amber'||role==='willow')this.expression=dress(this,role==='willow')
    this.root.scale.setScalar(this.size)
    this.body.updateMatrixWorld(true)
+   this.tail=this.bind.filter(({node})=>node.name.startsWith('tail')).map(({node})=>({node,q:Q(),p:V()}))
    this.legs=footRows.map((row,i)=>buildLeg(this,row,i))
    this.seat=new T.Group();this.body.add(this.seat)
    if(surf){
@@ -145,10 +146,14 @@ export class Mustang extends Rig{
    this.body.rotation.set(this.pitch,heading,this.roll-this.lean,'YXZ')
    this.reset()
    this.pose('idle',fract(clock*.312))
+   // Keep the dock elastic when the pelvis rotates through a full stride.
+   const settle=.87*smooth(1.82,6.9,this.rate)*(1-.4*jumpBlend)
+   if(settle)for(const {node,q,p} of this.tail){q.copy(node.quaternion);p.copy(node.position)}
    this.pose('walk',phase,walk)
    this.pose('canter',phase,trot)
    this.pose('run',phase,gallop)
    if(jump>0)this.pose('jump',jump,jumpBlend)
+   if(settle)for(const {node,q,p} of this.tail){node.quaternion.slerp(q,settle);node.position.lerp(p,settle)}
    const back=mix(mix(.148*walk,0,trot),.207,gallop)
    const drop=mix(mix(.026,.093,walk),mix(.012,.104,gallop),trot)
    this.root.position.set(-.004,-drop*(1-jumpBlend),-back*(1-jumpBlend))
@@ -157,9 +162,20 @@ export class Mustang extends Rig{
    bones.neck_02.rotateY(turnSpeed*.064+(1-walk)*headLook)
    bones.neck_04.rotateY(turnSpeed*.054+(1-walk)*headLook*.41)
    bones.neck_01.rotateX(.036*Math.sin(clock*1.86)+.055*gallop)
-   bones.tail1.rotateY(.18*Math.sin(clock*1.98)+turnSpeed*.18)
-   bones.tail3.rotateZ(.211*Math.sin(clock*2.923-phase*1.02)-this.lean)
-   bones.tail4.rotateZ(.19*Math.sin(clock*3.176-.598))
+   // Let the dock fall at rest. Counter-rotate the lower joints to hang
+   // under their own weight, then carry the tail higher when accelerating.
+   const flutter=Math.sin(clock*1.98)
+   const flowing=smooth(1.11,10.7,this.rate)
+   const relaxed=(this.expression?.516:.397)*(1-.869*flowing)*(1-.574*jumpBlend)
+   const lift=gallop*(.385+.139*Math.sin((phase-.084)*TAU))
+   bones.tail_01.rotateX(-relaxed+lift*.17)
+   bones.tail1.rotateX(relaxed*.11)
+   bones.tail_03.rotateX(relaxed*.414+lift*.41)
+   bones.tail2.rotateX(relaxed*.312+lift*.42)
+   bones.tail3.rotateX(relaxed*.109)
+   bones.tail1.rotateY(.104*flutter+clamp(turnSpeed*.105,-.279,.279))
+   bones.tail3.rotateZ((.142+.039*flowing)*Math.sin(clock*2.923-.47*Math.sin(phase*TAU)*walk)-this.lean*.831)
+   bones.tail4.rotateZ(.162*Math.sin(clock*3.176-.598))
    const affection=(state.bow||0)*(1-swim*.964),glance=state.look||0,ears=state.ears||0
    const response=state.call||0
    bones.neck_01.rotateX(.062+.385*affection-.127*response-.162*swim)

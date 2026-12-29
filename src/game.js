@@ -146,13 +146,18 @@ class Game{
    const early=this.story.age<2.3
    if(!early&&dt<.245)this.ema+=.083*(dt-this.ema)
    this.budget+=dt;this.ticks++
+   this.hold=Math.max(0,this.hold-dt)
    if(this.budget>=1.379){
      this.fps=Math.round(this.ticks/this.budget)
      this.ticks=0;this.budget=0
      if(this.options.quality==='auto'&&!early){
        const prev=this.scale
-       if(this.ema>.046)this.scale=Math.max(.667,this.scale-.0833)
-       else if(this.ema<.028)this.scale=Math.min(1,this.scale+.042)
+       // Keep the HUD at native resolution. A slow frame while loading a
+       // sector is not enough to downscale the scene or pump the image.
+       if(this.ema>.0353&&this.fps<30){
+          this.scale=Math.max(.667,this.scale-.0833)
+          this.hold=3.5
+       }else if(!this.hold&&this.ema<.027&&this.fps>36)this.scale=Math.min(1,this.scale+.042)
        if(Math.abs(this.scale-prev)>.002)this.resize()
      }
    }
@@ -325,9 +330,10 @@ class Game{
    this.ui.panel(name)
  }
  close(){
+   this.audio.stopReview()
    this.input.reset();this.ui.close();this.dialog=''
    this.last=performance.now();this.input.active=this.started&&!this.photo&&!this.story.frozen
-   if(this.started)this.audio.resume()
+   if(this.started&&!this.photo)this.audio.resume()
  }
  togglePhoto(){
    if(this.story.movie||this.story.choices||this.story.work)return
@@ -372,7 +378,8 @@ class Game{
     if(action==='continue'){this.close();return}
     if(action==='sound'){
        this.setting('muted',!this.options.muted)
-       this.audio.resume()
+       if(!this.dialog&&!this.photo)this.audio.resume()
+       else this.audio.stopReview()
        return
     }
     if(['settings','help','about'].includes(action)){this.panel(action);return}
@@ -383,6 +390,7 @@ class Game{
     }
     if(action==='photo'){this.togglePhoto();return}
     if(action==='shoot'&&this.photo){this.shoot();return}
+    if(action==='retell'&&this.dialog==='lines'){this.ui.listen(value,button);return}
     if(action==='retell'){this.close();s.chat.repeat(value);this.output();return}
     if(action==='find'){this.ui.focusSite(value);return}
     if(action==='travel'){this.ui.direct(value);return}
@@ -423,7 +431,7 @@ class Game{
     if(keyName==='weather'&&this.story.free)this.climate.changeWeather(v)
     if(keyName==='quality'){
       this.quality=v==='high'?2:v==='low'?0:1
-      this.scale=1
+      this.scale=1;this.budget=0;this.ticks=0;this.hold=0;this.ema=.034
       this.eco.configure(this.quality)
       this.terrain.quality=this.quality;this.terrain.schedule(this.ride.p,true)
       this.climate.configure(this.quality)

@@ -60,6 +60,7 @@ export function simulate(options={}){
  const geo=map()
  let s=start('dawn',null,geo),old='',auto=0,stage=0
  const history=[],lines=new Set()
+ let voice='',until=0
  for(let i=0;i<hz*800;i++){
    if(s.id!==old){
      if(verbose)console.log(s.id,Math.round(s.time),pos(s.p))
@@ -72,6 +73,11 @@ export function simulate(options={}){
      history.push(old)
    }
    if(trace&&i%(hz*4)===0)console.log(info(s))
+   if(s.chat.id!==voice){
+     if(!checkpoints&&voice)assert.ok(s.time+.034>=until,voice+' cut short by '+(until-s.time).toFixed(3)+' in '+s.id)
+     voice=s.chat.id
+     if(voice)until=s.time+s.chat.clip.length-s.chat.time
+   }
    if(s.chat.id)lines.add(s.chat.id)
    if(s.free&&!race)break
    if(s.free&&race&&!s.race&&!s.movie&&!s.choices){

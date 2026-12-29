@@ -146,6 +146,32 @@ export class Interface{
    for(const a of story.company)if(a.active&&a.kind!=='person'&&dist(a,story.p)<145)check(a,1,'horse',a.id==='mist'?'Дымок':a.id==='willow'?'Ива':'Мустанг')
    this.subject=kind;txt('photoSubject',label||'Прерия')
  }
+ listen(id,button){
+   if(!button||!speech[id])return
+   const audio=this.app.audio,note=$('voiceStatus')
+   if(note)note.textContent=''
+   if(audio.options.muted||audio.options.voices<.002){
+     if(note)note.textContent='Включи звук и прибавь голоса в настройках.'
+     return
+   }
+   const finish=failed=>{
+      button.setAttribute('aria-pressed','false')
+      button.querySelector('i').innerHTML=icon('play')
+      button.style.removeProperty('--heard')
+      if(failed&&note)note.textContent='Не удалось открыть запись. Попробуй ещё раз.'
+   }
+   audio.listen(id,finish)
+   const review=audio.review
+   if(!review)return
+   button.setAttribute('aria-pressed','true')
+   button.querySelector('i').innerHTML=icon('pause')
+   const tick=()=>{
+     if(review!==audio.review)return
+     button.style.setProperty('--heard',100*clamp(review.clock()/speech[id].length)+'%')
+     requestAnimationFrame(tick)
+   }
+   tick()
+ }
  panel(name){
    const app=this.app,s=app.story,opts=app.options,id=s.id,n=s.chapter,j=app.journal
    const pane=$('page')
@@ -194,7 +220,7 @@ export class Interface{
       if(s.flags.fastest)page+='<p>До мельницы за '+s.flags.fastest.toFixed(1).replace('.',',')+' с</p>'
       page+='<h3>Открытия</h3>'+tasks.map(([key,title,desc])=>'<div class="entry"><span>'+icon(j.data.medals[key]?'check':'compass')+'</span><p><b>'+title+'</b><br>'+desc+'</p></div>').join('')
    }else if(name==='lines'){
-      page=s.chat.history.map(k=>'<button class="history" data-do="retell" data-value="'+k+'"><b>'+cast[speech[k].who][0]+'</b>'+speech[k].text+'</button>').join('')||'<p>Здесь можно услышать знакомые голоса ещё раз.</p>'
+      page='<span id="voiceStatus" role="status"></span>'+(s.chat.history.map(k=>'<button class="history" aria-pressed="false" data-do="retell" data-value="'+k+'"><i>'+icon('play')+'</i><b>'+cast[speech[k].who][0]+'</b>'+speech[k].text+'</button>').join('')||'<p>Здесь можно услышать знакомые голоса ещё раз.</p>')
    }else if(name==='cast'){
       page='<p>Ива узнаёт Янтаря по запаху даже в полной темноте. Дымок, самый младший в табуне, везде суёт свой нос.</p>'
       for(const [key,[person,role,bio]] of Object.entries(cast)){

@@ -20,13 +20,16 @@ const seats={
  duskCamp:[47.42,-108,.91,1.98,.072,4.821,18.42],hearth:[48.31,-111,1.116,1.124,.088,4.13,19.24],
  stars:[-415,-637,2.824,2.811,.109,6.7,21.78],fire:[56.34,-109,-1.84,-1.985,.113,5.424,17.45],
  trees:[354,-361,1.33,.76,.086,6.41,11.44],
+ side:[76,137,.0,1.594,.066,4.96,8.84],
+ trail:[68,136,1.571,.749,.101,5.58,17.6],
+ sunsetBack:[175,238,-.472,.01,.09,4.99,17.71],
  night:[0,-6.6,-.93,-.44,.085,6.05,21.38],
 }
 const {server,url}=await serve(0,'src/game.js')
 let browser
 try{
  const {PREFIX:prefix='l',FRAMES:num='0',W:w=1088,H:h=716,SCENES}=process.env
- const n=Number(num)
+ const n=Number(num),adaptive=process.env.ADAPTIVE==='1'
  const active=await launch({viewport:{width:+w,height:+h}})
  browser=active.browser
  const {page,errors}=active
@@ -37,7 +40,7 @@ try{
  const rows=[]
  for(const key of SCENES?SCENES.split(' '):Object.keys(seats)){
    assert.ok(seats[key],key)
-   const data=await page.evaluate(async ({seat,n})=>{
+   const data=await page.evaluate(async ({seat,n,adaptive})=>{
       const [x,z,h,angle,pitch,range,hour,mode=0]=seat
       const a=window.frontier,{ride,renderer,climate,lens}=a
       const before=performance.now()
@@ -80,9 +83,23 @@ try{
 
       }
       const stamps=[]
+      let time=0
+      if(adaptive){
+         a.scale=1;a.ema=.034;a.hold=a.ticks=a.budget=0;a.resize()
+         a.manual=false // the production RAF loop was never scheduled on this page
+      }
       for(let i=0;i<n;i++){
-        await new Promise(requestAnimationFrame);a.frame(1/30)
-        if(i>=4)stamps.push(performance.now())
+        const now=await new Promise(requestAnimationFrame)
+        const diff=time?Math.max(.001,(now-time)/1000):1/30
+        time=now
+        if(adaptive)a.tune(diff)
+        a.frame(adaptive?Math.min(.199,diff):1/30)
+        if(i>=4&&(!adaptive||i>=n-100))stamps.push(performance.now())
+      }
+      if(adaptive){
+        a.manual=true
+        stats.scale=Number(a.scale.toFixed(3))
+        stats.pixels=renderer.domElement.width+'x'+renderer.domElement.height
       }
       if(stamps.length>1){
         const dt=stamps.slice(1).map((t,i)=>t-stamps[i]).sort((a,b)=>a-b)
@@ -91,7 +108,7 @@ try{
         stats.p95=+dt[Math.floor(dt.length*.95)].toFixed(1)
       }
       return {jpg,stats}
-   },{seat:seats[key],n})
+   },{seat:seats[key],n,adaptive})
    await writeFile(out+'/'+prefix+'-'+key+'.jpg',Buffer.from(data.jpg,'base64'))
    rows.push({key,...data.stats})
    console.log(key,...Object.values(data.stats))

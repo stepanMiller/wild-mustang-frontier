@@ -39,6 +39,13 @@ export class Dialogue{
    this.sceneTime=0;this.replay=!!options.replay;this.ambient=!!options.ambient
    this.next()
  }
+ // Ordinary lines can carry across a change in the player's task. The
+ // response is queued behind the current actor without replaying the cue.
+ after(id,to){
+   const cue={id,to}
+   if(this.busy&&!this.ambient&&!this.replay&&!this.film)this.lines.push(cue)
+   else this.play([cue])
+ }
  next(){
    this.pos++
    if(this.pos>=this.lines.length){
@@ -57,7 +64,7 @@ export class Dialogue{
      this.host.emit('speech',this.id,a,this.ambient)
      if(!this.replay){
        this.last=this.id
-       this.history=[this.id,...this.history.filter(id=>id!==this.id)].slice(0,24)
+       this.history=[this.id,...this.history.filter(id=>id!==this.id)]
        this.meet[this.who]=(this.meet[this.who]||0)+1
      }
    }
@@ -76,7 +83,7 @@ export class Dialogue{
  }
  repeat(id=this.id||this.last){
    if(!track[id])return
-   if(this.busy&&this.film){
+   if(this.busy&&(this.film||this.id===id)){
       if(this.id){
         this.time=0
         this.host.emit('speech',this.id,this.actor,false)
@@ -89,9 +96,13 @@ export class Dialogue{
    if(!this.clip){this.quiet+=dt;return}
    this.time+=dt;this.sceneTime+=dt
    const a=this.actor
-   if(this.ambient&&a&&dist(this.host.p,a)>30){this.end();return}
    const delay=this.cue.gap??(this.id?.26:0)
-   if(this.time>=this.clip.length+delay)this.next()
+   if(this.time>=this.clip.length+delay){
+     // Finish the sentence already in earshot. At a gallop the next line
+     // might be coming from someone now too far away to hear.
+     if(this.ambient&&a&&dist(this.host.p,a)>30)this.end()
+     else this.next()
+   }
  }
  pose(dt){
    const host=this.host,a=this.actor,clip=this.clip,t=this.time
@@ -125,7 +136,7 @@ export class Dialogue{
  snapshot(){return {history:this.history,meet:this.meet,memory:this.memory,last:this.last}}
  restore(data){
    if(!data)return
-   this.history=Array.isArray(data.history)?data.history.filter(k=>track[k]).slice(0,24):[]
+   this.history=Array.isArray(data.history)?data.history.filter(k=>track[k]).slice(0,Object.keys(track).length):[]
    this.meet=data.meet||{};this.memory=data.memory||{};this.last=data.last
  }
 }

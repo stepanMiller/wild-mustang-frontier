@@ -14,15 +14,16 @@ const clumps=[[.097,.87,.251,.941],[.288,.872,.414,.934],[.115,.94,.248,.999],[.
 const grasses=[0xf4d995,0xcaa961,0xd9b66d,0xffe5ae,0xd1c082]
 const hash=(ix,iz)=>Math.imul(ix,73856093)^Math.imul(iz,19349663)
 const random=(r,a)=>a[Math.floor(r()*a.length)]
-function pine(b,p,h,r,lod){
+function pine(b,p,h,r,lod,quality){
+ const full=quality===2
  const spread=h*(.155+r()*.068),tip=p.clone().add(v(r()*.43-.2,h,r()*.43-.2))
  b.rod(p,tip,h*.022,.018,0x68472f,BARK,lod?5:8,false)
- const layers=lod?6:9
+ const layers=lod?(full?6:5):9
  const tone=random(r,[0x869988,0x749298,0x7b9a96,0x869e82,0x759587])
  for(let j=0;j<layers;j++){
    const t=j/layers,rad=spread*(1.1-t*.86)
    const centre=p.clone().lerp(tip,.145+t*.83)
-   const branches=lod?4:6
+   const branches=lod?(full?4:3):6
    for(let i=0;i<branches;i++){
      const a=TAU*(i+r()*.24)/branches+j*2.4
      const dir=v(Math.sin(a),0,Math.cos(a))
@@ -31,14 +32,14 @@ function pine(b,p,h,r,lod){
      const across=v(dir.z,0,-dir.x)
      across.multiplyScalar(rad*(.89+r()*.55))
      across.y=r()*.75-.375
-     if(!lod&&j%2===0)b.rod(centre,centre.clone().addScaledVector(end,.78),.032,.006,0x755e44,BARK,4,false)
+     if(!lod&&j%2===0&&(full||j<5))b.rod(centre,centre.clone().addScaledVector(end,.78),.032,.006,0x755e44,BARK,4,false)
      if(!lod){
        b.card(centre,across,end,tone,random(r,fronds),.26,false,1+t*.43)
        const dr=centre.clone().addScaledVector(end,.61);dr.y-=rad*.378
        const upright=dir.clone().multiplyScalar(.239*rad)
        upright.y=rad*.975
        b.card(dr,across.clone().multiplyScalar(1.086),upright,tone,fronds[(i+j)%3],.31,false,1.286+t*.36)
-       if(j<layers-2){
+       if(j<layers-2&&(full||(i+j)%2===0)){
          const fan=dr.clone().addScaledVector(across,((i+j)%2?.26:-.22))
          fan.y+=.11*rad
          const tangent=across.clone().multiplyScalar(.784).addScaledVector(dir,(i%2?-.436:.461)*rad)
@@ -46,7 +47,7 @@ function pine(b,p,h,r,lod){
        }
      }else{
        const foot=centre.clone().addScaledVector(end,.65);foot.y-=h*.11
-       b.card(foot,across.multiplyScalar(1.57),v(0,h*.31,0),tone,fronds[2],.24,false,1.15+t*.41)
+       b.card(foot,across.multiplyScalar(full?1.57:1.616),v(0,h*.31,0),tone,fronds[2],.24,false,1.15+t*.41)
      }
    }
  }
@@ -215,7 +216,7 @@ export class Ecology{
      else{
        for(const t of data.trees){
          const seed=rng(t.x*8813)
-         if(t.pine)pine(b,v(t.x,t.y,t.z),t.h,seed,level)
+         if(t.pine)pine(b,v(t.x,t.y,t.z),t.h,seed,level,this.quality)
          else cottonwood(b,v(t.x,t.y,t.z),t.h,seed,level,t.seed)
        }
        swath(b,ix,iz,this.quality)

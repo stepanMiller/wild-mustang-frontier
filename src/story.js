@@ -188,7 +188,8 @@ export class Story{
    this.id=id;this.age=0;this.stamp++;this.choices=null;this.work=null;this.progress=0;this.loop=loaded?this.loop:0
    this.setLead(false)
    this.bow=0;this.call=0
-   if(this.chat.busy)this.chat.end()
+   const ridingTalk=(id==='dash'||id==='out')&&!this.chat.ambient&&!this.chat.replay
+   if(this.chat.busy&&!ridingTalk)this.chat.end()
    if(!loaded&&old!==this.chapter)this.emit('chapter',this.chapter)
    switch(id){
     case 'dawn':{
@@ -256,12 +257,13 @@ export class Story{
       this.choose([['help','Выпустить малыша','heart'],['alone','К большим воротам','gate']])
       break
     case 'latch':case 'gate':
+      if(!loaded&&id==='gate'&&from==='latch')this.chat.after('nedSlip','ward')
       if(!loaded)this.emit('aim',bearing(p,ring[id]))
       break
     case 'out':
       this.walls.paddock=true
       if(!loaded){
-        this.chat.play(['nedSlip',...(f.together?['nedPair']:[])])
+        this.chat.after(f.together?'nedPair':'nedSlip','ward')
         this.emit('aim',bearing(p,point(-158,-116)))
       }
       break
@@ -271,7 +273,7 @@ export class Story{
         this.climate.changeWeather(3)
         place(m.ward,-164.87,-118.43,1.36,{riding:true})
         place(m.ned,-161.11,-115.02,1.58,{riding:true})
-        this.chat.play(['wardEscape'])
+        this.chat.after('wardEscape','ned')
         this.emit('aim',half)
         this.emit('music','ride')
       }
@@ -985,7 +987,7 @@ export class Story{
       if(this.herd.every(key=>m[key].z<15.94)&&p.z<6.9)this.enter('cross')
       break
     case 'cross':
-      if(p.x>-48.59&&this.herd.every(key=>m[key].x>-55))this.enter('way')
+      if(!c.busy&&p.x>-48.59&&this.herd.every(key=>m[key].x>-55))this.enter('way')
       break
     case 'journey':{
        const q=this.route[this.loop]||home
@@ -1203,6 +1205,9 @@ export class Story{
    const c=this.chat,m=this.roles,p=this.p,t=this.time,id=this.id
    if(c.busy||t<8||c.quiet<9.93||this.age<3.25||p.speed>5.471)return
    if(!this.free&&(!['journey','town','meet','trail','gate','latch','out','lead'].includes(id)||this.age<15.724))return
+   // Isaac and May are waiting for the signal in this scene. Don't
+   // begin the incidental mail exchange just before the station reveal.
+   if(id==='town'&&dist(p,station)<30)return
    const rain=this.climate.rain>.34,fog=this.climate.haze>.31,night=this.climate.night>.456,f=this.flags
    const hear=(lines,r=16,allow=true,timeout=271)=>{
      if(!allow||c.busy)return

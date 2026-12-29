@@ -194,6 +194,12 @@ try{
    console.log(end,'stereo samples')
  }
  if(n<Number(LAST)&&limit>=465)assert.ok(done)
+ if(done){
+   for(let i=0;i<meta.voices.length;i++){
+     const start=meta.voices[i],end=meta.voices[i+1]?.t??meta.time
+     if(start.clip)assert.ok(end-start.t+1/fps>=speech[start.clip].length,start.clip+' interrupted at '+end)
+   }
+ }
  assert.ok(!meta.error&&!meta.lost&&meta.gl===0)
  assert.ok(errors.length===0)
 }finally{await browser?.close();server.close()}

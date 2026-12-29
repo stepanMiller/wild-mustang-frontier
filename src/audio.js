@@ -1,5 +1,5 @@
 import {MediaMix} from './media.js'
-import {binary} from './resources.js'
+import {binary,recording} from './resources.js'
 import {speech} from './dialogue.js'
 import {rng,dist,mix,clamp,smooth} from './core.js'
 import {bridgeAt,shore,wet,dirt,river} from './land.js'
@@ -68,12 +68,64 @@ export class Soundscape{
    })()
    return this.load
  }
+ // Review a past line without advancing the suspended story mix. A separate
+ // output exists only while the journal is open. Never queue a plot cue here.
+ stopReview(close=true){
+    const current=this.review
+    this.review=null
+    if(current){
+      if(current.node){current.node.onended=null;current.node.stop()}
+      if(current.el){current.el.onended=current.el.onerror=null;current.el.pause()}
+      current.end()
+    }
+    if(close&&this.reviewBus){
+       this.reviewBus.close().catch(()=>{});this.reviewBus=null
+    }
+ }
+ async listen(id,end){
+    if(!speech[id])return
+    const same=this.review?.id===id
+    this.stopReview(false)
+    if(same)return
+    const row=this.review={id,end,clock:()=>0}
+    const finish=failed=>{
+       if(this.review!==row)return
+       this.review=null
+       end(failed)
+    }
+    const volume=this.options.muted?0:this.options.voices**2
+    try{
+       const Context=window.AudioContext||window.webkitAudioContext
+       if(this.ctx&&Context){
+          const bus=this.reviewBus||=new Context({latencyHint:'interactive'})
+          const [buf]=await Promise.all([this.decode(id),bus.resume()])
+          if(this.review!==row)return
+          if(!buf){finish(true);return}
+          const gain=bus.createGain(),node=row.node=bus.createBufferSource()
+          gain.gain.value=volume;gain.connect(bus.destination)
+          node.buffer=buf;node.connect(gain)
+          node.onended=()=>finish(false)
+          const start=bus.currentTime
+          row.clock=()=>bus.currentTime-start
+          node.start()
+       }else{
+          const el=row.el=new Audio()
+          el.setAttribute('playsinline','')
+          el.volume=volume;el.muted=volume<.001
+          el.src=recording(id)
+          el.onended=()=>finish(false);el.onerror=()=>finish(true)
+          row.clock=()=>el.currentTime
+          await el.play()
+       }
+    }catch{finish(true)}
+ }
  async resume(){
     if(this.media)return this.media.pause(false)
     if(!this.active||this.offline)return
     if(this.ctx.state!=='running')await this.ctx.resume().catch(()=>{})
  }
  pause(yes){
+    if(yes)this.stopReview()
     if(this.media)return this.media.pause(yes)
     if(!this.active||this.offline)return
     if(yes){if(this.ctx.state==='running')this.ctx.suspend().catch(()=>{})}

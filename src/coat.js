@@ -25,9 +25,9 @@ function refit(mesh,mare){
    if(fan>.0001){
      const end=clamp((-z-.681)*4.39)
      const drop=(1-smooth(.73,1.65,y))*end
-     p.y-=fan*(.263*end+.354*drop)
-     p.z-=fan*(.115*end+.047*drop)
-     p.x-=fan*.113*end
+     p.y-=fan*(.312*end+.034*drop+.046*(end-drop))
+     p.z+=fan*(.046*end+.016*drop)
+     p.x+=fan*.026*end
    }
    const trunk=smooth(.674,1.1,y)*(1-smooth(1.46,1.78,y))
    p.x*=1+(mare?.072:.038)*trunk*(1-fan)
@@ -137,9 +137,9 @@ export function dress(rig,mare=false){
       transformed.z+=ear*(.018+.03*uSoul.x-.095*uSoul.w);
       transformed.x+=ear*sign(coat.x)*(.011+.032*uSoul.w);
       float tailEnd=coat.w*(1.-smoothstep(.774,1.513,coat.y));
-      transformed.z-=tailEnd*.346*uSoul.y;
+      transformed.z-=tailEnd*.326*uSoul.y;
       transformed.x+=sin(coat.y*6.+uSoul.z*3.53)*(.031+.041*uSoul.y)*tailEnd;
-      transformed.y+=tailEnd*.152*uSoul.y;
+      transformed.y+=tailEnd*.102*uSoul.y;
    `)
    s.fragmentShader='varying vec4 vCoat; uniform vec4 uSoul; uniform float uMare;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+colour).replace('#include <opaque_fragment>', 'outgoingLight+=vec3(.707,.844,.973)*wetEye;\n#include <opaque_fragment>')
  }
