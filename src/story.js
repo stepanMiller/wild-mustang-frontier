@@ -2,7 +2,7 @@ import {dist,clamp,turn,mix,ease,smooth} from './core.js'
 import {START,site,ground,wet,byId,porch,bridgeAt} from './land.js'
 import {railBell,logs,gates} from './frontier.js'
 import {Dialogue,bearing,speech} from './dialogue.js'
-import {point,behind,makeCast,place,stepActor,strideTo,arrive,circuit,gaze,face,graze,Tracks,pack,people} from './ensemble.js'
+import {point,behind,makeCast,place,stepActor,strideTo,arrive,circuit,gaze,face,graze,Tracks,giveRoom,pack,people} from './ensemble.js'
 import {plan,straight} from './trail.js'
 
 export const chapters=[
@@ -243,8 +243,8 @@ export class Story{
       this.climate.day++;this.climate.hour=8.761;this.climate.changeWeather(0,true)
       this.walls.paddock=false;this.walls.latch=false
       place(m.mist,-142.51,-102.09,-half)
-      place(m.ward,-156.36,-113.62,1.15)
-      place(m.ned,-154.23,-113.721,-1.402)
+      place(m.ward,-156.36,-113.62,2.08)
+      place(m.ned,-154.23,-113.721,-1.914)
       place(m.willow,-79.97,26.94,2.817)
       this.film('prison',[
          quiet(2.38,'fort','wake'),
@@ -307,7 +307,7 @@ export class Story{
       break
     case 'apple':
       if(!loaded){
-        m.nora.posture='kind'
+        m.nora.posture='reach'
         this.emit('aim',bearing(p,m.nora))
       }
       break
@@ -327,11 +327,12 @@ export class Story{
         place(m.isaac,-49.46,-2.574,.588)
         place(m.may,-47.57,-1.717,-1.477)
         place(m.ben,-82.55,13.987,1.584)
-        place(m.clay,-81.52,12.692,.14)
+        place(m.clay,-81.52,12.692,.84)
         this.emit('aim',bearing(p,point(1,-40)))
       }
       break
     case 'welcome':
+      m.may.heading=-.614;m.isaac.heading=.952
       this.film('station',[
         quiet(2.34,'engine','train'),line('mayFirst','visitor','isaac'),
         line('mayTrack','signal','isaac')
@@ -396,8 +397,10 @@ export class Story{
       }
       break
     case 'mother':
-      this.moveHere(-79,23.191,.29)
-      place(m.willow,-78.665,25.524,-2.925)
+      this.moveHere(-78.14,23.68,-.76)
+      place(m.willow,-79.96,23.465,.693)
+      place(m.mist,-75.95,22.34,-1.29)
+      place(m.jet,-85.42,30.86,1.411)
       this.film('homecoming',[
         quiet(1.97,'mother','sigh'),quiet(3.6,'greeting','nuzzle'),quiet(2.469,'motherWide','together')
       ],'gather')
@@ -499,7 +502,7 @@ export class Story{
  describe(){
    const p=this.p,m=this.roles,f=this.flags,d=a=>dist(p,a)
    const task=(title,hint,target=null,button='',icon='',ready=false)=>({title,hint,target,button,icon,ready})
-   const reach=(title,hint,target,button,icon,r)=>task(title,d(target)<=r?'Остановись и коснись «'+button+'»':hint,target,button,icon,d(target)<=r)
+   const reach=(title,hint,target,button,icon,r)=>task(title,d(target)<=r?({heart:'Протяни к маме нос',bow:'Нажми золотую кнопку и подожди',apple:'Угостись у Норы',bell:'Потяни за красный шнур',gate:'Надави на створку',ring:'Подцепи кольцо губами'}[icon]||'Нажми золотую кнопку'):hint,target,button,icon,d(target)<=r)
    if(this.work)return task(this.work.title,'',null,'','')
    if(this.movie||this.choices)return task(chapters[this.chapter][0],'')
    if(this.race){
@@ -610,7 +613,7 @@ export class Story{
        break
     case 'dash':this.ride.jump();break
     case 'rest':this.doWork('Доверие',m.nora,2.47,'apple','soft');break
-    case 'apple':this.doWork('Половинка яблока',m.nora,1.54,'tell','crunch');break
+    case 'apple':this.doWork('Сладкий запах',m.nora,1.74,'tell','soft');break
     case 'bell':this.doWork('Удар в колокол',railBell,1.083,'hold','metal');break
     case 'join':this.doWork('Мама',m.willow,1.85,'mother','nuzzle');break
     case 'gather':this.say();this.enter('lead');break
@@ -690,7 +693,15 @@ export class Story{
       if(this.work){
         const w=this.work
         w.t+=dt;this.progress=clamp(w.t/w.duration)
-        if(this.id!=='touch')face(p,w.target,dt,4.84)
+        if(this.id!=='touch')face(p,w.target,dt,5.08)
+        const gap=this.id==='apple'?1.701:this.id==='bell'?1.45:this.id==='lull'?1.977:0
+        const d=dist(p,w.target)
+        if(gap&&d>gap+.02){
+          const u=Math.min(d-gap,dt*2.043)/d
+          const dest=this.ride.space.solve({x:mix(p.x,w.target.x,u),z:mix(p.z,w.target.z,u)},p.y,true)
+          p.speed=dist(p,dest)/dt
+          Object.assign(p,dest)
+        }
         this.bow=.48
         if(w.t>=w.duration)this.enter(w.next)
       }
@@ -751,14 +762,17 @@ export class Story{
    this.act(dt)
    if(!this.movie&&!this.work&&!this.choices&&!this.pull&&!this.race)this.overhear()
    for(const a of this.ensemble)if(a.active)stepActor(a,dt,this.ride.space,p,this.sound)
+   if(!this.movie&&!this.work&&this.id!=='touch')giveRoom(this.ensemble,p,this.ride.space,dt)
    this.chat.pose(dt)
+   m.nora.apple=this.id==='apple'||this.id==='tell'&&this.flags.trust&&(this.chat.pos<2||this.chat.pos===2&&this.chat.ratio<.44)
+   if(m.nora.apple)m.nora.mood='reach'
    if(this.residents){
      for(const c of this.residents.all)c.scenePart=m[c.id]?.active?m[c.id]:null
    }
    const warm=this.id==='touch'||this.id==='dawn'||this.id==='last'||this.id==='mother'
    const gazeAt=warm?m.willow:this.id==='rest'||this.id==='apple'||this.id==='tell'?m.nora:this.id==='lull'?m.mist:this.chat.actor
    const beKind=this.work&&this.id!=='bell'
-   const bow=this.pull?.409+(this.pull.power||0)*.218:beKind?this.id==='touch'?.178:.484:this.bow>0?.608:this.id==='tell'?.211:0
+   const bow=this.pull?.409+(this.pull.power||0)*.218:beKind?this.id==='touch'?.178:.484:this.bow>0?.608:this.id==='tell'?this.flags.trust&&this.chat.pos<3?.427:.116:0
    p.bow=ease(p.bow||0,bow,3.65,dt)
    p.call=ease(p.call||0,this.call>0?1:0,5.71,dt)
    p.look=ease(p.look||0,warm?-.208:gazeAt&&gazeAt!==p&&dist(gazeAt,p)<15?gaze(p,gazeAt,.74):0,4.2,dt)
@@ -811,7 +825,7 @@ export class Story{
         strideTo(m.mist,point(-100.33,-114),12.58,.5,true)
       }else this.trace.follow(m.mist,p,3.59,.69)
    }
-   if(f.together&&(chapter===3||chapter===4||['yard','debate','nose','push','free','join','mother'].includes(id))){
+   if(f.together&&(chapter===3||chapter===4||['yard','debate','nose','push','free','join'].includes(id))){
       this.trace.follow(m.mist,p,4.29,.95)
    }
    if(['stop','yard','debate','push','nose','free','join'].includes(id)){
@@ -842,7 +856,7 @@ export class Story{
    const id=this.id
    switch(id){
     case 'dawn':case 'touch':case 'last':case 'mother':
-      m.willow.stance=id==='mother'?.19:.306
+      m.willow.stance=.306
       m.willow.glance=.209
       if(this.work)m.willow.stance=.442
       if(id==='last'||id==='mother')graze(m.mist,p)
@@ -1061,7 +1075,7 @@ export class Story{
  overhear(){
    const c=this.chat,m=this.roles,p=this.p,t=this.time,id=this.id
    if(c.busy||t<8||c.quiet<9.93||this.age<3.25||p.speed>5.471)return
-   if(!this.free&&!['journey','town','meet','trail','gate','latch','out','lead'].includes(id))return
+   if(!this.free&&(!['journey','town','meet','trail','gate','latch','out','lead'].includes(id)||this.age<15.724))return
    const rain=this.climate.rain>.34,fog=this.climate.haze>.31,night=this.climate.night>.456,f=this.flags
    const hear=(lines,r=16,allow=true,timeout=271)=>{
      if(!allow||c.busy)return

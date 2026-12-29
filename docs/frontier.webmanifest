@@ -1,0 +1,17 @@
+{
+  "name": "Wild Mustang · Frontier",
+  "short_name": "Frontier",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "theme_color": "#241b16",
+  "background_color": "#241b16",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "touch.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

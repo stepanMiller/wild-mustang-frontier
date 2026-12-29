@@ -9,3 +9,6 @@
 *.woff2 binary
 *.bin binary
 *.zip binary
+# esbuild output contains upstream GLSL source strings. Review the originals under src/.
+docs/frontier.js -diff linguist-generated=true
+docs/sw.js linguist-generated=true

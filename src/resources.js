@@ -11,7 +11,11 @@ const groupProgress=new Map()
 let callback=null
 export const progress=fn=>{callback=fn}
 export const clearPacks=()=>files.clear()
-export const packedFiles=Object.keys(index)
+export function recording(id){
+ const key=sounds['audio/'+id+'.mp3']?.[0]?.[0]
+ if(!key)throw Error('Нет записи '+id)
+ return globalThis.FRONTIER_FILES?.[key]||key
+ }
 export async function binary(key){
  const chunks=index[key]
  if(!chunks)throw Error('Ресурс не найден — '+key)

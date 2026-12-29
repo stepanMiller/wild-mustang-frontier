@@ -29,7 +29,17 @@ await mkdir('docs/assets',{recursive:true})
 if(audio){
  const {readdir}=await import('node:fs/promises')
  const files=(await readdir('docs/audio')).filter(f=>f.endsWith('.mp3')).sort().map(f=>'audio/'+f)
- if(files.length)await make('sound',files,manifest)
+ if(!files.length)throw Error('No source takes found. The released manifest has been kept.')
+ await mkdir('docs/sound',{recursive:true})
+ for(const key of files){
+   const data=await readFile('docs/'+key)
+   const id=key.slice(6,-4)
+   const digest=createHash('sha256').update(data).digest('hex').slice(0,10)
+   const url='sound/'+id+'.'+digest+'.mp3'
+   manifest[key]=[[url,0,data.length,data.length]]
+   await writeFile('docs/'+url,data)
+ }
+ console.log('Sound cues',files.length)
  await writeFile('src/sound.json',JSON.stringify(manifest,null,2)+'\n')
 }else{
  for(const [group,items] of [

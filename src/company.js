@@ -15,6 +15,15 @@ class Part{
    if(kind==='person'){
      this.walker=storyPerson(lib,surf,id)
      this.obj=this.walker.wrap
+     if(id==='nora'){
+       const fruit=this.apple=new T.Group()
+       const pulp=new T.Mesh(new T.SphereGeometry(.065,16,9),new T.MeshStandardMaterial({color:0xc13513,roughness:.479}))
+       pulp.scale.y=.934
+       const leaf=new T.Mesh(new T.SphereGeometry(.028,8,6),new T.MeshLambertMaterial({color:0x637a1e}))
+       leaf.scale.set(1.39,.21,.64);leaf.position.set(-.017,.058,0);leaf.rotation.z=-.392
+       fruit.add(pulp,leaf);fruit.position.set(0,-.065,.051)
+       this.walker.bones.RightHand.add(fruit)
+     }
      this.obj.scale.setScalar(state.size??1)
    }else if(kind==='willow'){
      this.mount=new Mustang(lib,null,'willow')
@@ -69,6 +78,7 @@ class Part{
    if(d>38&&this.spare<(d>85?.167:.069)&&dt>0)return
    const flow=this.spare;this.spare=0
    if(this.walker)this.riding(a.riding)
+   if(this.apple)this.apple.visible=!!a.apple
    const mounted=this.mount&&(!this.walker||a.riding)
    let pitch=0
    if(mounted){

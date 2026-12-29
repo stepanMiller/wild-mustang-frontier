@@ -8,7 +8,9 @@
     "build": "node tools/build.mjs",
     "start": "node tools/serve.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:play": "node tests/play.mjs"
+    "test:play": "node tests/journey.mjs",
+    "test:paths": "node tests/choices.mjs",
+    "test:offline": "node tools/build.mjs --offline test-results/Standalone.html && node tests/offline.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

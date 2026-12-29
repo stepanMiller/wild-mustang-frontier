@@ -157,3 +157,37 @@ export class Tracks{
     strideTo(a,target,Math.min(14.64,Math.max(d*1.37,p.speed+.7)),.51,true)
  }
 }
+
+// A horse is longer than it is wide. Two circles give shoulder and hindquarter
+// clearance while still allowing two noses to touch. Keep the child-controlled
+// horse responsive and move the other animals into available space.
+export function giveRoom(actors,p,space,dt){
+ const nearby=[p]
+ for(const a of actors)if(a.active&&dist(a,p)<53&&(a.kind!=='person'||a.riding))nearby.push(a)
+ for(let j=1;j<nearby.length;j++){
+   const b=nearby[j]
+   let fx=0,fz=0
+   const scale=b.size||1,bx=.523*scale*Math.sin(b.heading),bz=.523*scale*Math.cos(b.heading)
+   for(let i=0;i<j;i++){
+     const a=nearby[i]
+     const dx=b.x-a.x,dz=b.z-a.z
+     if(dx*dx+dz*dz>5.71)continue
+     const unit=a.size||.951
+     const ax=.529*unit*Math.sin(a.heading),az=.529*unit*Math.cos(a.heading)
+     const gap=.552*(scale+unit)
+     for(let k=-1;k<=1;k+=2)for(let l=-1;l<=1;l+=2){
+       const x=dx+bx*k-ax*l,z=dz+bz*k-az*l
+       if(x*x+z*z>=gap*gap)continue
+       const d=Math.max(.00001,Math.hypot(x,z))
+       const add=(gap-d)/d
+       fx+=x*add;fz+=z*add
+       if(d<.001)fx+=j%2?.32:-.32
+     }
+   }
+   let strength=Math.hypot(fx,fz)
+   if(strength<.001)continue
+   const step=Math.min(2.89*dt,strength*(1-Math.exp(-10.7*dt)))/strength
+   const q=space.solve({x:b.x+fx*step,z:b.z+fz*step},b.y,true,.512*scale,b.jump?Math.sin(b.jump*Math.PI)*1.38:0)
+   b.x=q.x;b.z=q.z;b.y=q.y
+ }
+}

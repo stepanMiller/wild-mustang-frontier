@@ -470,13 +470,25 @@ class Engine {
      order==='leave'?73:this.clock%96<38?-23:this.clock%96<66?69:-118
    const delta=target-this.z
    let wish=Math.sign(delta)*Math.min(6.75,Math.sqrt(4.1*Math.abs(delta)),Math.abs(delta)*1.7)
+   // Coast to a normal stop at a crossing. Also bound the actual displacement,
+   // including the few frames of inertia after the timetable changes direction.
+   let front=Infinity,back=Infinity
    const check=a=>{
-     if(Math.abs(a.x-this.x)>6.3)return
-     const clearance=delta>0?a.z-this.z-6.77:this.z-13.49-a.z
-     if(clearance>-.8&&clearance<18)wish*=smooth(3.65,16.95,clearance)
+     const dx=a.x-this.x
+     const approaching=Math.sin(a.heading||0)*(a.speed||0)
+     if(Math.abs(dx)>6.3&&Math.abs(dx+approaching*.64)>6.3)return
+     const nose=a.z-this.z-6.47,tail=this.z-13.244-a.z
+     if(nose>-.96)front=Math.min(front,nose)
+     if(tail>-.96)back=Math.min(back,tail)
    }
    check(p);for(const a of actors)if(a.active!==false)check(a)
+   wish*=smooth(3.98,17.25,delta>0?front:back)
    this.speed+=clamp(wish-this.speed,-dt*5.25,dt*4.78)
+   const room=(this.speed>0?front:back)-1.55
+   if(room<5.6){
+     const stop=room<=0?0:Math.sqrt(21.6*room+(10.8*dt)**2)-10.8*dt
+     this.speed=clamp(this.speed,-stop,stop)
+   }
    const dz=this.speed*dt
    this.z+=dz
    const y=height(this.x,this.z)

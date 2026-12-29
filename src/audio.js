@@ -1,3 +1,4 @@
+import {MediaMix} from './media.js'
 import {binary} from './resources.js'
 import {speech} from './dialogue.js'
 import {rng,dist,mix,clamp,smooth} from './core.js'
@@ -12,6 +13,7 @@ const hoofs={
 }
 const fx=['nuzzle','soft','call','willow','reply','foal','herd','birds','insects','train','brake','hoofbank','ridge']
 const ears=['scent','warm','names']
+export const openingSounds=[...ears,...fx].map(id=>'audio/'+id+'.mp3')
 const decays=[.79,.61,.48,.334]
 export class Soundscape{
  constructor(options={}){
@@ -32,8 +34,14 @@ export class Soundscape{
    }
    this.offline=!!context
    const Audio=window.AudioContext||window.webkitAudioContext
-   if(!context&&!Audio)return
-   const ctx=this.ctx=context||new Audio({latencyHint:'interactive'})
+   if(this.media){this.media.pause(false);return this.load}
+   if(!context&&Audio)try{this.ctx=new Audio({latencyHint:'interactive'})}catch{}
+   if(!context&&!this.ctx){
+     this.media=new MediaMix(this.options)
+     this.load=this.media.init()
+     return this.load
+   }
+   const ctx=this.ctx=context||this.ctx
    if(!context){
       const silence=ctx.createBufferSource()
       silence.buffer=ctx.createBuffer(1,1,22050);silence.connect(ctx.destination);silence.start()
@@ -46,7 +54,7 @@ export class Soundscape{
    this.master=this.bus(protect,.95)
    this.voices=this.bus(this.master);this.music=this.bus(this.master);this.ambience=this.bus(this.master)
    this.score=this.bus(this.music,.91);this.environment=this.bus(this.ambience,.93)
-   this.mixer()
+   this.mixer(true)
    const rnd=this.noise=ctx.createBuffer(1,Math.round(ctx.sampleRate*3.71),ctx.sampleRate)
    const b=rnd.getChannelData(0)
    for(let i=0;i<b.length;i++)b[i]=this.roll()*2-1
@@ -61,19 +69,23 @@ export class Soundscape{
    return this.load
  }
  async resume(){
+    if(this.media)return this.media.pause(false)
     if(!this.active||this.offline)return
     if(this.ctx.state!=='running')await this.ctx.resume().catch(()=>{})
  }
  pause(yes){
+    if(this.media)return this.media.pause(yes)
     if(!this.active||this.offline)return
     if(yes){if(this.ctx.state==='running')this.ctx.suspend().catch(()=>{})}
     else this.resume()
  }
- mixer(){
+ mixer(immediate=false){
+    if(this.media)return this.media.mixer()
     if(!this.active)return
     for(const key of ['voices','music','ambience']){
        const val=this.options.muted?0:(this.options[key]??.85)
-       this[key].gain.setTargetAtTime(val*val,this.time,.024)
+       if(immediate)this[key].gain.value=val*val
+       else this[key].gain.setTargetAtTime(val*val,this.time,.024)
     }
  }
  async decode(id){
@@ -177,6 +189,7 @@ export class Soundscape{
    }
  }
  musicCue(name){
+   if(this.media)return this.media.music(name)
    if(!this.active)return
    this.stop(this.musicNow,1.77)
    if(name==='quiet')return
@@ -185,6 +198,7 @@ export class Soundscape{
    this.lastMusic=this.time
  }
  voice(id,p,ambient=false){
+   if(this.media)return this.media.play('voices',id,ambient?.7:1)
    if(!this.active)return
    const stamp=++this.mouthToken
    this.stop(this.voiceNow,.04)
@@ -200,9 +214,11 @@ export class Soundscape{
    else this.decode(id).then(speak)
  }
  silence(){
+   if(this.media)return this.media.stop('voices')
    this.mouthToken++;this.stop(this.voiceNow,.085);this.voiceNow=null;this.recent=-1
  }
  hoof(e,kind='earth',remote=false){
+   if(this.media&&!remote)return this.media.hoof(kind,hoofs[kind]||hoofs.earth)
    if(!this.active)return
    const speed=e.speed||2,r=this.roll,self=!remote
    if(kind==='water'){
@@ -220,6 +236,7 @@ export class Soundscape{
    if(kind==='grass'||speed>4)this.hiss(2290,.041*strength,.122,pan,.027)
  }
  fx(id,p,v=1){
+   if(this.media)return this.media.fx(id)
    if(!this.active)return
    const near=this.space(p,id==='train'?300:85)
    const volume=near.volume*(typeof v==='number'?v:1)
@@ -250,7 +267,7 @@ export class Soundscape{
    }
  }
  process(e){
-   if(!this.active)return
+   if(!this.active&&!this.media)return
    switch(e.type){
     case 'speech':this.voice(e.name,e.p,e.value);break
     case 'hush':this.silence();break
@@ -264,6 +281,7 @@ export class Soundscape{
    }
  }
  tick(dt,p,yaw,weather,front,residents,story){
+   if(this.media)return this.media.tick(dt,p,yaw,weather)
    if(!this.active)return
    this.listener=p;this.yaw=yaw
    this.thin-=dt

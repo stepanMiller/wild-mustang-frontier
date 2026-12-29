@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#241b16">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="История Янтаря. Играй за дикого мустанга, найди маму и приведи свой табун домой. Приключение для Луки с русской озвучкой.">
+<link rel="icon" type="image/svg+xml" href="brand.svg">
+<link rel="apple-touch-icon" href="touch.png">
+<link rel="manifest" href="frontier.webmanifest">
+<link rel="stylesheet" href="interface.css">
+<title>Wild Mustang · Frontier</title>
+</head>
+<body>
+<div id="field"></div>
+<div class="lightleak" aria-hidden="true"></div>
+<div id="fade"></div>
+<section id="cover">
+ <div id="intro">
+   <div class="insignia"><i></i><span data-icon="brand"></span><i></i></div>
+   <h1><span>Wild Mustang</span><strong>Frontier</strong></h1>
+   <div class="stripe"><b></b><span>Зов Ивы</span><b></b></div>
+   <div id="loading" role="status"><div id="progress"><b></b></div><div id="stage">Над прерией встаёт солнце</div></div>
+   <div id="launch" hidden>
+    <button id="start" data-do="play" class="brass"><span data-icon="fast"></span><span id="playText">Начать историю</span></button>
+    <button id="walk" data-do="roam" class="clear"><span data-icon="compass"></span>Свободная прогулка</button>
+   </div>
+ </div>
+ <div id="signature">Для Луки</div>
+ <div id="topTools" hidden>
+  <button class="circle" data-do="settings" aria-label="Настройки" data-icon="settings"></button>
+  <button class="circle" data-do="help" aria-label="Помощь" data-icon="help"></button>
+ </div>
+ <div id="offline" hidden></div>
+</section>
+<section id="gameplay" hidden>
+ <div id="controls">
+   <nav class="topLeft">
+    <button class="circle" aria-label="Пауза" data-icon="pause" data-do="pause"></button>
+    <button class="circle" aria-label="Карта" data-icon="map" data-do="map"></button>
+    <button class="circle hideSmall" aria-label="Дневник" data-icon="journal" data-do="journal"></button>
+   </nav>
+   <button id="task" data-do="guide">
+     <span id="headTitle"></span><small id="hint"></small>
+     <span id="taskProgress"><b></b></span>
+   </button>
+   <nav class="topRight">
+    <button class="circle hideSmall" aria-label="Фотография" data-icon="photo" data-do="photo"></button>
+    <button class="circle" aria-label="Сменить камеру" data-icon="camera" data-do="camera"></button>
+    <button class="circle" aria-label="Звук" data-do="sound" data-icon="sound" id="snd"></button>
+   </nav>
+   <button id="needle" aria-label="Помочь добраться по тропе" data-do="guide"><span id="direction" data-icon="needle"></span><span id="distance"></span><span id="routeName">Помощь</span></button>
+   <div id="lower">
+     <div id="pad" aria-label="Джойстик">
+       <i class="north"></i><i class="south"></i><i class="east"></i><i class="west"></i>
+       <div id="knob"><span data-icon="brand"></span></div>
+     </div>
+     <button class="circle" id="rush" aria-label="Галоп" data-do="fast" data-icon="fast"></button>
+     <div id="gait"></div>
+     <button class="move circle" aria-label="Прыгнуть" id="jump" data-do="jump" data-icon="jump"></button>
+     <button class="move circle" aria-label="Позвать" id="call" data-do="call" data-icon="call"></button>
+     <button class="move circle" aria-label="Опустить голову" id="bow" data-do="bow" data-icon="bow"></button>
+     <button id="act" data-do="action" hidden><span id="actMark"></span><strong id="actText"></strong></button>
+   </div>
+ </div>
+ <div id="letterbox" hidden>
+  <i></i><i></i>
+  <button class="circle" data-do="pause" aria-label="Пауза" data-icon="pause"></button>
+  <button id="skip" data-do="skip">Пропустить <span data-icon="next"></span></button>
+  <strong id="lastLine" hidden>Мы дома</strong>
+ </div>
+ <div id="messages"><span id="banner"></span><div id="toast" hidden></div></div>
+ <div id="speech" hidden>
+  <button id="repeat" data-do="repeat" aria-label="Повторить реплику" data-icon="repeat"></button>
+  <div id="caption"><b id="speaker"></b><span id="phrase"></span></div>
+ </div>
+ <section id="choice" hidden><h2 id="ask"></h2><div id="variants"></div></section>
+ <div id="photoTools" hidden>
+   <button class="circle" data-do="back" aria-label="К игре" data-icon="back"></button>
+   <span id="photoSubject"></span>
+   <button class="circle" data-do="shoot" data-icon="photo" aria-label="Сделать снимок"></button>
+ </div>
+</section>
+<div id="overlay" role="dialog" aria-modal="true" hidden>
+ <section class="sheet">
+  <header><span class="orn" data-icon="brand"></span><h2 id="panelTitle"></h2><button data-do="back" class="circle" aria-label="Назад" data-icon="close"></button></header>
+  <div id="page"></div>
+ </section>
+</div>
+<noscript>Для игры нужно включить JavaScript в браузере.</noscript>
+<script src="frontier.js" defer></script>
+</body></html>
